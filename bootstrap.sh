@@ -29,7 +29,11 @@ log_step "3/5 Installing configuration"
 
 log_step "4/5 Preparing enabled plugin dependencies"
 plugin_setup_status=0
-"$REPO_DIR/setup-plugins.sh" || plugin_setup_status=$?
+if [[ "${DOTFILES_NONINTERACTIVE:-0}" == 1 ]]; then
+  "$REPO_DIR/setup-plugins.sh" --yes || plugin_setup_status=$?
+else
+  "$REPO_DIR/setup-plugins.sh" || plugin_setup_status=$?
+fi
 
 log_step "5/5 Validating installation"
 doctor_status=0

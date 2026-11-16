@@ -12,6 +12,30 @@ read_manifest() {
 mapfile -t pacman_packages < <(read_manifest "$SCRIPT_DIR/pacman.txt")
 mapfile -t aur_packages < <(read_manifest "$SCRIPT_DIR/aur.txt")
 
+case "${1:-}" in
+  --check) check_only=true ;;
+  '') check_only=false ;;
+  *) printf 'Usage: %s [--check]\n' "$0" >&2; exit 2 ;;
+esac
+[[ $# -le 1 ]] || exit 2
+if [[ "${DOTFILES_NONINTERACTIVE:-0}" == 1 || "$check_only" == true ]]; then
+  source "$SCRIPT_DIR/../../lib/unattended.sh"
+  unattended_linux_ready
+  if (( ${#pacman_packages[@]} )); then
+    sudo -n -l -- "$(command -v pacman)" -S --needed --noconfirm -- "${pacman_packages[@]}" >/dev/null || {
+      printf '%s\n' 'Authorize unattended pacman installation first.' >&2; exit 4;
+    }
+  fi
+  if (( ${#aur_packages[@]} )); then
+    command -v yay >/dev/null || { printf '%s\n' 'Install yay first.' >&2; exit 4; }
+  fi
+  [[ "$check_only" != true ]] || exit 0
+  (( ${#pacman_packages[@]} == 0 )) || sudo -n pacman -S --needed --noconfirm -- "${pacman_packages[@]}"
+  (( ${#aur_packages[@]} == 0 )) || yay -S --needed --noconfirm --sudoflags=-n --nosudoloop -- "${aur_packages[@]}"
+  for package in "${pacman_packages[@]}" "${aur_packages[@]}"; do pacman -Q "$package" >/dev/null; done
+  exit 0
+fi
+
 if (( ${#pacman_packages[@]} )); then
   omarchy pkg add "${pacman_packages[@]}"
 fi

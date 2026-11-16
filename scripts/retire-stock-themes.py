@@ -122,6 +122,8 @@ def apply_retirement(plan):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--check', action='store_true')
+    parser.add_argument('--non-interactive', action='store_true',
+                        default=os.environ.get('DOTFILES_NONINTERACTIVE') == '1')
     parser.add_argument('--user-home', required=True, type=Path)
     args = parser.parse_args()
     repo = Path(__file__).resolve().parents[1]
@@ -135,6 +137,9 @@ def main():
             return 1
         if errors:
             if os.geteuid() != 0:
+                if args.non_interactive:
+                    os.execvp('sudo', ['sudo', '-n', '/usr/bin/python3', '-B', str(Path(__file__).resolve()),
+                                       '--non-interactive', '--user-home', str(args.user_home)])
                 elevator = 'sudo' if sys.stdin.isatty() else 'pkexec'
                 os.execvp(elevator, [elevator, '/usr/bin/python3', '-B', str(Path(__file__).resolve()),
                                     '--user-home', str(args.user_home)])

@@ -5,6 +5,9 @@ system. Requirements include Bash, Git, jq, Python 3 (plugin checks), and
 the Omarchy/Arch tools. Use a terminal in the desktop session for live shell
 and Hyprland checks. Replace `nvim` with another editor if needed.
 
+For unattended installation, see [the installer contract](INSTALL.md).
+Use `./install.sh --check` before `./install.sh --non-interactive`.
+
 ## Install and update
 
 For the first installation after cloning:

@@ -9,6 +9,9 @@ ownership of application configs managed by
 See the [manual operations guide](MANUAL.md) for complete examples of every
 script, theme lifecycle, plugin/package maintenance, recovery, and tests.
 
+For automated new-machine setup, use [`install.sh --non-interactive`](INSTALL.md).
+The contract documents prerequisite checks, private logs, failures, and recovery.
+
 ## Fresh Omarchy Quattro build
 
 Personal repositories live under `~/Projects/home/<repo>` on every machine.

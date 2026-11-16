@@ -6,6 +6,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from unittest.mock import patch
 
 helper = Path(sys.argv.pop(1)) if len(sys.argv) > 1 else Path(__file__).resolve().parents[1] / 'scripts/retire-stock-themes.py'
 spec = importlib.util.spec_from_file_location('retirement', helper)
@@ -61,6 +62,21 @@ class StockThemeRetirementTest(unittest.TestCase):
         self.assertEqual(len(list(self.pacman.parent.glob('pacman.conf.hyprdots-backup.*'))), 1)
         self.stock.mkdir()
         self.assertTrue(retirement.drift(again))
+
+    def test_unattended_retirement_never_falls_back_to_pkexec(self):
+        plan = retirement.plan_retirement(self.repo, self.user_home, self.root)
+        with patch.object(retirement, 'plan_retirement', return_value=plan), \
+             patch.object(retirement.os, 'geteuid', return_value=1000), \
+             patch.object(retirement.os, 'execvp', side_effect=PermissionError('sudo unavailable')) as execute, \
+             patch.object(sys, 'argv', ['retire', '--non-interactive', '--user-home', str(self.user_home)]):
+            self.assertEqual(retirement.main(), 1)
+        self.assertEqual(execute.call_count, 1)
+        command, arguments = execute.call_args.args
+        self.assertEqual(command, 'sudo')
+        self.assertEqual(arguments[:2], ['sudo', '-n'])
+        self.assertIn('--non-interactive', arguments)
+        self.assertEqual(self.pacman.read_text(), self.original)
+        self.assertTrue(self.stock.is_dir())
 
     def test_requires_installed_personal_replacement(self):
         (self.user_home / '.config/omarchy/themes/ethereal').unlink()

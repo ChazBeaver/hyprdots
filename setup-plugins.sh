@@ -61,8 +61,13 @@ if (( missing_count > 0 )); then
 fi
 
 if [[ "$install_dependencies" == true ]]; then
-  (( ${#missing_repo[@]} == 0 )) || omarchy pkg add "${missing_repo[@]}"
-  (( ${#missing_aur[@]} == 0 )) || omarchy pkg aur add "${missing_aur[@]}"
+  if [[ "${DOTFILES_NONINTERACTIVE:-0}" == 1 ]]; then
+    (( ${#missing_repo[@]} == 0 )) || sudo -n pacman -S --needed --noconfirm -- "${missing_repo[@]}"
+    (( ${#missing_aur[@]} == 0 )) || yay -S --needed --noconfirm --sudoflags=-n --nosudoloop -- "${missing_aur[@]}"
+  else
+    (( ${#missing_repo[@]} == 0 )) || omarchy pkg add "${missing_repo[@]}"
+    (( ${#missing_aur[@]} == 0 )) || omarchy pkg aur add "${missing_aur[@]}"
+  fi
 elif (( missing_count > 0 )); then
   log_warn "Plugin dependency installation was skipped. Run:"
   if (( ${#missing_repo[@]} )); then
