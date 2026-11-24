@@ -35,7 +35,9 @@ plugin_requirements_query() {
       [
         \$shell[0].bar.id?,
         \$shell[0].bar.layout.left[]?.id,
+        \$shell[0].bar.layout.centerBegin[]?.id,
         \$shell[0].bar.layout.center[]?.id,
+        \$shell[0].bar.layout.centerEnd[]?.id,
         \$shell[0].bar.layout.right[]?.id,
         \$shell[0].plugins[]?.id
       ] | map(select(type == \"string\")) | unique;

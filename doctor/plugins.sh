@@ -8,8 +8,10 @@ shell_config="$REPO_DIR/active/omarchy/.config/omarchy/shell.json"
 shell_defaults="/usr/share/omarchy/config/omarchy/shell.json"
 
 if ! jq -e --slurpfile defaults "$shell_defaults" '
+  def widgets($layout):
+    $layout.left[]?, $layout.centerBegin[]?, $layout.center[]?, $layout.centerEnd[]?, $layout.right[]?;
   def widget_ids($layout):
-    [$layout.left[], $layout.center[], $layout.right[]
+    [widgets($layout)
       | .id
       | if . == "chaz-weather" then "omarchy.weather"
         elif . == "akitaonrails.ai-usagebar" then "omarchy.agents"
@@ -17,8 +19,7 @@ if ! jq -e --slurpfile defaults "$shell_defaults" '
       | select(startswith("omarchy."))] | sort;
   widget_ids(.bar.layout) == widget_ids($defaults[0].bar.layout)
     and any(.bar.layout.center[]; .id == "omarchy.clock" and .format == "dddd h:mm AP")
-    and any(.bar.layout.center[]; .id == "chaz-weather" and .units == "imperial")
-    and ([.bar.layout.center[].id] | index("chaz-weather") + 1 == index("omarchy.clock"))
+    and ((.bar.layout.centerBegin // []) | last | .id == "chaz-weather" and .units == "imperial")
 ' "$shell_config" >/dev/null; then
   log_err "Omarchy bar widgets, AM/PM clock, or imperial weather settings drifted: $shell_config"
   exit 1
@@ -77,7 +78,9 @@ mapfile -t configured_third_party_ids < <(jq -r '
   [
     .bar.id?,
     .bar.layout.left[]?.id,
+    .bar.layout.centerBegin[]?.id,
     .bar.layout.center[]?.id,
+    .bar.layout.centerEnd[]?.id,
     .bar.layout.right[]?.id,
     .plugins[]?.id
   ]

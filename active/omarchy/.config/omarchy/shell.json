@@ -10,7 +10,6 @@
   "bar": {
     "position": "top",
     "transparent": false,
-    "centerAnchor": "omarchy.clock",
     "layout": {
       "left": [
         {
@@ -22,29 +21,16 @@
       ],
       "center": [
         {
-          "id": "omarchy.indicators"
-        },
-        {
-          "id": "omarchy.keyboard-layout"
-        },
-        {
-          "id": "chaz-weather",
-          "units": "imperial"
-        },
-        {
           "id": "omarchy.clock",
           "format": "dddd h:mm AP"
-        },
-        {
-          "id": "omarchy.elsewhen"
-        },
-        {
-          "id": "omarchy.system-update"
         }
       ],
       "right": [
         {
           "id": "omarchy.tray"
+        },
+        {
+          "id": "omarchy.keyboard-layout"
         },
         {
           "id": "chaz.todo"
@@ -72,6 +58,32 @@
         },
         {
           "id": "omarchy.power"
+        }
+      ],
+      "centerBegin": [
+        {
+          "id": "omarchy.indicators"
+        },
+        {
+          "id": "chaz-weather",
+          "units": "imperial"
+        }
+      ],
+      "centerEnd": [
+        {
+          "id": "omarchy.elsewhen",
+          "cities": [
+            {
+              "name": "Tampa",
+              "zone": "America/New_York",
+              "lat": 27.94752,
+              "lon": -82.45843,
+              "region": "Florida, US"
+            }
+          ]
+        },
+        {
+          "id": "omarchy.system-update"
         }
       ]
     }
