@@ -6,6 +6,9 @@ hl.unbind("SUPER + ALT + CTRL + H")
 o.bind("SUPER + ALT + CTRL + H", "Suspend System", "systemctl suspend")
 o.bind("SUPER + ALT + CTRL + P", "Power Off System", "systemctl poweroff")
 
+-- Omarchy 4.5.0 gave SUPER + CTRL + N to Network and left nightlight unbound.
+o.bind_toggle("SUPER + CTRL + ALT + N", "Toggle nightlight", "nightlight")
+
 -- Replace Omarchy's legacy weather notification with Meteobar's panel.
 hl.unbind("SUPER + CTRL + ALT + W")
 o.bind("SUPER + CTRL + ALT + W", "Toggle Meteobar", "omarchy-shell shell toggle chaz-weather")
@@ -40,7 +43,8 @@ o.bind("SUPER + ALT + comma", "Previous grouped window", hl.dsp.group.prev())
 hl.unbind("SUPER + ALT + PERIOD")
 o.bind("SUPER + ALT + PERIOD", "Next grouped window", hl.dsp.group.next())
 
-hl.unbind("SUPER + ALT + CTRL + comma")
+-- hl.unbind matches Omarchy's modifier order, so keep it as written there.
+hl.unbind("SUPER + CTRL + ALT + comma")
 o.bind("SUPER + ALT + CTRL + comma", "Move grouped window left", hl.dsp.group.move_window({ forward = false }))
 hl.unbind("SUPER + ALT + CTRL + PERIOD")
 o.bind("SUPER + ALT + CTRL + PERIOD", "Move grouped window right", hl.dsp.group.move_window({ forward = true }))
@@ -53,11 +57,19 @@ o.bind("SUPER + SHIFT + ALT + N", "Show last notification", "omarchy-shell notif
 hl.unbind("SUPER + CTRL + comma")
 hl.unbind("SUPER + SHIFT + ALT + PERIOD")
 o.bind_toggle("SUPER + SHIFT + ALT + PERIOD", "Toggle silencing notifications", "notification-silencing")
+-- Omarchy 4.5.0 puts these on comma chords, which stay personal navigation.
+o.bind("SUPER + SHIFT + ALT + D", "Dismiss last notification", { ipc = "notifications.dismissOne" })
+o.bind("SUPER + SHIFT + ALT + K", "Control notifications with the keyboard", { ipc = "notifications.keyboard" })
 
 -- Applications and web apps.
 hl.unbind("SUPER + ALT + SEMICOLON")
 o.bind("SUPER + ALT + SEMICOLON", "Passwords", { launch = "keepassxc" })
+-- LocalSend keeps SUPER + ALT + L; Omarchy's reverse layout cycle moves to SHIFT.
+hl.unbind("SUPER + ALT + L")
 o.bind("SUPER + ALT + L", "LocalSend", { launch = "localsend" })
+o.bind("SUPER + SHIFT + L", "Cycle workspace layout back", "omarchy-hyprland-workspace-layout-toggle back")
+-- Music TUI moves here because SUPER + SHIFT + ALT + M dismisses all notifications.
+o.bind("SUPER + ALT + M", "Music TUI", { tui = "cliamp", focus = true })
 o.bind("SUPER + ALT + A", "Claude", { webapp = "https://claude.ai/new" })
 
 hl.unbind("SUPER + SHIFT + E")
