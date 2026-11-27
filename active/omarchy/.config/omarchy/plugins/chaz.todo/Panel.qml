@@ -315,6 +315,7 @@ Panel {
               width: parent.width
               height: Math.max(title.implicitHeight, addButton.implicitHeight)
               Text {
+                textFormat: Text.PlainText
                 id: title
                 anchors.left: parent.left
                 anchors.verticalCenter: parent.verticalCenter
@@ -325,6 +326,7 @@ Panel {
                 font.bold: true
               }
               Text {
+                textFormat: Text.PlainText
                 anchors.right: clearButton.left
                 anchors.rightMargin: Style.spacing.md
                 anchors.verticalCenter: parent.verticalCenter
@@ -357,6 +359,7 @@ Panel {
             }
 
             Text {
+              textFormat: Text.PlainText
               visible: root.items.length === 0
               width: parent.width
               text: "Nothing here yet. Press + to add a todo."
@@ -392,6 +395,7 @@ Panel {
                   onClicked: root.openDetail(row.modelData.id)
                 }
                 Text {
+                  textFormat: Text.PlainText
                   id: checkbox
                   anchors.left: parent.left
                   anchors.leftMargin: Style.spacing.lg
@@ -408,6 +412,7 @@ Panel {
                   }
                 }
                 Text {
+                  textFormat: Text.PlainText
                   anchors.left: checkbox.right
                   anchors.leftMargin: Style.spacing.controlGap
                   anchors.right: reorderButtons.left
@@ -447,6 +452,7 @@ Panel {
             }
 
             Text {
+              textFormat: Text.PlainText
               visible: root.items.length > 0
               width: parent.width
               text: "↑/K and ↓/J select  •  ←/H and →/L reorder  •  D details  •  N/+ add  •  Space/Enter complete  •  X delete  •  U undo"
@@ -461,7 +467,7 @@ Panel {
             visible: root.view === "compose"
             width: parent.width
             spacing: Style.spacing.md
-            Text { text: "New todo"; color: root.contentForeground; font.family: root.contentFontFamily; font.pixelSize: Style.font.title; font.bold: true }
+            Text { textFormat: Text.PlainText; text: "New todo"; color: root.contentForeground; font.family: root.contentFontFamily; font.pixelSize: Style.font.title; font.bold: true }
             TextField {
               id: nameField
               width: parent.width
@@ -502,6 +508,7 @@ Panel {
               }
             }
             Text {
+              textFormat: Text.PlainText
               text: "Enter adds a line  •  Ctrl+S saves  •  Esc cancels"
               color: root.dimForeground
               font.family: root.contentFontFamily
@@ -522,9 +529,10 @@ Panel {
             Row {
               spacing: Style.spacing.md
               PanelActionButton { iconText: "󰁍"; tooltipText: "Back"; foreground: root.contentForeground; fontFamily: root.contentFontFamily; onClicked: root.backToList() }
-              Text { text: root.detailItem.name || ""; color: root.contentForeground; font.family: root.contentFontFamily; font.pixelSize: Style.font.title; font.bold: true }
+              Text { textFormat: Text.PlainText; text: root.detailItem.name || ""; color: root.contentForeground; font.family: root.contentFontFamily; font.pixelSize: Style.font.title; font.bold: true }
             }
             Text {
+              textFormat: Text.PlainText
               width: parent.width
               text: root.detailItem.description || "No description."
               wrapMode: Text.WordWrap
@@ -533,6 +541,7 @@ Panel {
               font.pixelSize: Style.font.body
             }
             Text {
+              textFormat: Text.PlainText
               text: "D close  •  E edit description"
               color: root.dimForeground
               font.family: root.contentFontFamily
@@ -545,6 +554,7 @@ Panel {
             width: parent.width
             spacing: Style.spacing.md
             Text {
+              textFormat: Text.PlainText
               text: "Edit description"
               color: root.contentForeground
               font.family: root.contentFontFamily
@@ -582,6 +592,7 @@ Panel {
               }
             }
             Text {
+              textFormat: Text.PlainText
               text: "Enter adds a line  •  Ctrl+S saves  •  Esc cancels"
               color: root.dimForeground
               font.family: root.contentFontFamily

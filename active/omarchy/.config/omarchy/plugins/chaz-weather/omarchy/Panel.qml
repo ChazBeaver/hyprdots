@@ -181,7 +181,7 @@ Panel {
     property: "openProgress"
     from: 0
     to: 1
-    duration: 200
+    duration: Style.duration(200)
     easing.type: Easing.OutCubic
   }
 

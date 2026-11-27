@@ -4,6 +4,7 @@ import Quickshell.Hyprland
 import Quickshell.Io
 import Quickshell.Wayland
 import Quickshell.Wayland._IdleNotify
+import qs.Commons
 
 Item {
   id: root
@@ -188,7 +189,7 @@ Item {
     root.applyStayAwake(false, true)
   }
 
-  IpcHandler {
+  ShellIpc {
     target: "idle"
 
     function status(): string { return root.statusJson() }
