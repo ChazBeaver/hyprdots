@@ -80,7 +80,8 @@
               "lon": -82.45843,
               "region": "Florida, US"
             }
-          ]
+          ],
+          "hour24": false
         },
         {
           "id": "omarchy.system-update"
