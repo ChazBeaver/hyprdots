@@ -14,6 +14,8 @@ import tempfile
 
 
 IMAGE_SUFFIXES = {'.jpg', '.jpeg', '.png', '.webp', '.gif', '.bmp'}
+# Omarchy's background picker also accepts these; a theme may ship only video.
+VIDEO_SUFFIXES = {'.mp4', '.m4v', '.mov', '.webm', '.mkv', '.avi'}
 PREVIEW_NAMES = ('preview.png', 'preview.jpg', 'preview.jpeg', 'preview.webp',
                  'preview.gif', 'preview.bmp')
 # Mirror Omarchy's exclusions only when checking its output. Omarchy remains
@@ -156,13 +158,20 @@ class ThemeActivation:
                     return path
         backgrounds = self.images(directory / 'backgrounds')
         if not backgrounds:
-            raise RuntimeError(f'No preview or wallpaper for managed theme: {slug}')
+            raise RuntimeError(f'No preview image for managed theme: {slug}. '
+                               'A theme whose wallpapers are all videos needs a preview.png.')
         return backgrounds[0]
 
     @staticmethod
     def images(directory):
         return sorted(path for path in directory.glob('*')
                       if path.suffix.lower() in IMAGE_SUFFIXES and path.is_file())
+
+    @staticmethod
+    def wallpapers(directory):
+        """Still images and videos, in the order Omarchy cycles them."""
+        return sorted(path for path in directory.glob('*')
+                      if path.suffix.lower() in IMAGE_SUFFIXES | VIDEO_SUFFIXES and path.is_file())
 
     def previews_match(self):
         for slug in self.entries:
@@ -238,10 +247,10 @@ class ThemeActivation:
         self.verify_applied(slug)
         preserved = background is not None and background.is_file()
         if not preserved:
-            images = self.images(self.current / 'theme/backgrounds')
-            if not images:
+            wallpapers = self.wallpapers(self.current / 'theme/backgrounds')
+            if not wallpapers:
                 raise RuntimeError(f'Activated theme has no wallpaper: {slug}')
-            background = images[0]
+            background = wallpapers[0]
         self.run(['omarchy', 'theme', 'bg', 'set', str(background)])
         actual_background = self.background()
         if (self.selected() != slug or self.active_stamp(slug) != desired

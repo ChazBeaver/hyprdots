@@ -51,8 +51,11 @@ verify_theme_contents() {
   }
   find "$directory/backgrounds" -maxdepth 1 -type f \
     \( -iname '*.jpg' -o -iname '*.jpeg' -o -iname '*.png' -o -iname '*.webp' \
-       -o -iname '*.gif' -o -iname '*.bmp' \) -print -quit | grep -q . || {
-    log_err "Locked theme has no supported background images: $slug"
+       -o -iname '*.gif' -o -iname '*.bmp' \
+       -o -iname '*.mp4' -o -iname '*.m4v' -o -iname '*.mov' -o -iname '*.webm' \
+       -o -iname '*.mkv' -o -iname '*.avi' \) -print -quit | grep -q . || {
+    # The same still-image and video types Omarchy's background picker accepts.
+    log_err "Locked theme has no supported backgrounds (image or video): $slug"
     return 1
   }
 }
@@ -602,7 +605,7 @@ theme_rename() {
       return 1
     fi
     files="$(git -C "$source_dir" ls-tree --name-only "$commit" -- "$item_directory/backgrounds/")" || return 1
-    if ! printf '%s\n' "$files" | grep -Eiq '\.(jpg|jpeg|png|webp|gif|bmp)$'; then
+    if ! printf '%s\n' "$files" | grep -Eiq '\.(jpg|jpeg|png|webp|gif|bmp|mp4|m4v|mov|webm|mkv|avi)$'; then
       log_err "Commit has no supported backgrounds for $item_directory"
       return 1
     fi
@@ -680,7 +683,7 @@ theme_adopt() {
       return 1
     fi
     files="$(git -C "$source_dir" ls-tree --name-only "$commit" -- "$item_directory/backgrounds/")" || return 1
-    if ! printf '%s\n' "$files" | grep -Eiq '\.(jpg|jpeg|png|webp|gif|bmp)$'; then
+    if ! printf '%s\n' "$files" | grep -Eiq '\.(jpg|jpeg|png|webp|gif|bmp|mp4|m4v|mov|webm|mkv|avi)$'; then
       log_err "Commit has no supported backgrounds for $item_directory"
       return 1
     fi

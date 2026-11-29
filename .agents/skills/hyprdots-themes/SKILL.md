@@ -72,6 +72,9 @@ and sibling theme pins intact and refuses even a dangling installed symlink.
 - Lock URLs are canonical GitHub URLs ending in `.git`; the `.` layout
   requires the source id to equal the slug.
 - Themes older than `colors.toml` are valid when they ship `alacritty.toml`.
+- Backgrounds may be still images or videos (the types Omarchy's picker
+  accepts). A theme whose backgrounds are all videos must ship a `preview.png`,
+  because the theme picker needs a still image.
 
 ## Updating a pin safely
 

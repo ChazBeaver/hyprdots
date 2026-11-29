@@ -195,6 +195,21 @@ class ActivationTest(unittest.TestCase):
         preview = self.cache_home / 'omarchy/theme-selector/previews/one.webp'
         self.assertEqual(preview.resolve(), (self.themes / 'one/backgrounds/c.webp').resolve())
 
+    def test_video_only_theme_uses_its_video_and_a_preview_image(self):
+        self.sync()
+        backgrounds = self.themes / 'one/backgrounds'
+        for image in list(backgrounds.iterdir()):
+            image.unlink()
+        (backgrounds / 'pond.mp4').write_text('video wallpaper')
+        (self.themes / 'one/preview.webp').unlink()
+        (self.themes / 'one/preview.png').write_text('preview frame')
+        self.commit()
+        self.refresh = self.instance()
+        self.sync()
+        self.assertEqual(self.refresh.background(), self.current / 'theme/backgrounds/pond.mp4')
+        preview = self.cache_home / 'omarchy/theme-selector/previews/one.png'
+        self.assertEqual(preview.resolve(), (self.themes / 'one/preview.png').resolve())
+
     def test_stock_unmanaged_and_missing_selection_are_preserved(self):
         for selected in ('stock-theme', 'my-unmanaged-theme', ''):
             with self.subTest(selected=selected):
