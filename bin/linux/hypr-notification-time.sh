@@ -9,6 +9,6 @@
 locale=$(omarchy-language locale)
 now=$(date +%s)
 day_time=$(LC_TIME=$locale date -d "@$now" +"%A %-I:%M %p")
-day_month_year=$(LC_TIME=$locale date -d "@$now" +"%d %B %Y")
+day_month_year=$(LC_TIME=$locale date -d "@$now" +"%B %-d, %Y")
 
 omarchy-notification-send -g  -u low "$(omarchy-i18n time.now "$day_time" "$day_month_year" "$(date -d "@$now" +%V)")"
