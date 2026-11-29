@@ -23,10 +23,10 @@ exit "${PLUGIN_INSTALL_EXIT:-0}"
 STUB
 chmod +x "$fixture"/bin/*
 export PATH="$fixture/bin:$PATH" DOTFILES_NONINTERACTIVE=1
-"$repo/setup-plugins.sh" --yes > "$fixture/success.out"
+"$repo/scripts/setup-plugins.sh" --yes > "$fixture/success.out"
 grep -q -- 'ai-usagebar-bin' "$PLUGIN_INSTALL_TRACE"
 status=0
-PLUGIN_INSTALL_EXIT=42 "$repo/setup-plugins.sh" --yes > "$fixture/failure.out" 2>&1 || status=$?
+PLUGIN_INSTALL_EXIT=42 "$repo/scripts/setup-plugins.sh" --yes > "$fixture/failure.out" 2>&1 || status=$?
 [[ "$status" == 42 ]] || { cat "$fixture/failure.out"; exit 1; }
 # Reject macOS before looking at Omarchy paths, package tools, or the desktop.
 printf '%s\n' '#!/usr/bin/env bash' 'printf "Darwin\n"' > "$fixture/bin/uname"

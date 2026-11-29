@@ -20,12 +20,12 @@ done
 
 test_path="$fixture_dir/bin:/usr/bin"
 decline_status=0
-PATH="$test_path" "$REPO_DIR/setup-plugins.sh" --no > "$fixture_dir/decline.out" 2>&1 || decline_status=$?
+PATH="$test_path" "$REPO_DIR/scripts/setup-plugins.sh" --no > "$fixture_dir/decline.out" 2>&1 || decline_status=$?
 [[ "$decline_status" == 2 ]] || fail "--no should return 2 when required packages are missing"
 grep -q 'omarchy pkg aur add ai-usagebar-bin' "$fixture_dir/decline.out" || fail "decline output omitted the manual AUR command"
 grep -q 'Atrium' "$fixture_dir/decline.out" && fail "disabled plugin requirements leaked into setup"
 
-PATH="$test_path" "$REPO_DIR/setup-plugins.sh" --yes > "$fixture_dir/accept.out" 2>&1 || fail "--yes did not complete with stubbed package installation"
+PATH="$test_path" "$REPO_DIR/scripts/setup-plugins.sh" --yes > "$fixture_dir/accept.out" 2>&1 || fail "--yes did not complete with stubbed package installation"
 grep -q 'omarchy pkg aur add ai-usagebar-bin' "$fixture_dir/accept.out" || fail "--yes did not invoke the expected AUR installation"
 
 grep -q 'meteobar' "$fixture_dir/decline.out" "$fixture_dir/accept.out" && fail "weather still requests Meteobar"

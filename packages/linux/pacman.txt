@@ -1,6 +1,6 @@
-# Personal packages not installed by Omarchy Quattro or owned by appdots.
-terraform
-github-cli
+# The optional "apps" group: personal packages not installed by Omarchy
+# Quattro or owned by appdots. One name per line; the "core" profile skips
+# this list (see packages/profiles.txt). DevOps tools live in appdots.
 signal-desktop
 spotify
 typora

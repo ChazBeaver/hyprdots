@@ -5,8 +5,9 @@ system. Requirements include Bash, Git, jq, Python 3 (plugin checks), and
 the Omarchy/Arch tools. Use a terminal in the desktop session for live shell
 and Hyprland checks. Replace `nvim` with another editor if needed.
 
-For unattended installation, see [the installer contract](INSTALL.md).
-Use `./install.sh --check` before `./install.sh --non-interactive`.
+To install, run `./install.sh full` or `./install.sh core` (`./install.sh list`
+shows the menu); see [INSTALL.md](INSTALL.md). For an unattended run, use
+`./install.sh check` and then add `--non-interactive`.
 
 ## Install and update
 
@@ -14,11 +15,11 @@ For the first installation after cloning:
 
 ```bash
 cd ~/Projects/home/hyprdots
-./bootstrap.sh
+./install.sh full
 source ~/.dotfiles-env.sh
 ```
 
-Bootstrap backs up conflicts, installs packages, syncs configuration and
+The installer backs up conflicts, installs packages, syncs configuration and
 pinned sources, offers plugin dependency installation, and runs doctor.
 It requires network/package privileges and returns nonzero if setup remains
 incomplete. For an existing installation:
@@ -43,7 +44,7 @@ outside the managed theme sources is refused until moved aside, after the
 other themes are linked. Links, themes and plugins converge independently: a
 refused manifest path (a real file or foreign link) is reported, the remaining
 steps still run, and sync ends with `Hyprdots sync incomplete` and a nonzero
-status. Doctor names the blocking path; move it aside with `./backup.sh`.
+status. Doctor names the blocking path; move it aside with `bash scripts/backup.sh`.
 Only an unsafe managed parent directory stops sync before themes and plugins.
 To sync using only locally available commits:
 
@@ -53,9 +54,9 @@ HYPRDOTS_OFFLINE=1 ./sync.sh
 
 Offline mode still changes files/links and skips live service reloads. It
 fails for missing sources/commits; it is not a dry run. After returning to
-the desktop, run normal sync and doctor. Root `bootstrap.sh`, `backup.sh`,
-`sync.sh`, and `doctor.sh` take no options; appending `--help` does not make
-them read-only. `themes.sh` and `setup-plugins.sh` do have help modes.
+the desktop, run normal sync and doctor. `scripts/backup.sh`, `sync.sh`, and `doctor.sh` take no options; appending
+`--help` does not make them read-only. `./install.sh` with no arguments prints
+help. `themes.sh` and `scripts/setup-plugins.sh` do have help modes.
 
 ## Diagnostics and tests
 
@@ -95,7 +96,7 @@ Files under `lib/` are sourced internal helpers, not standalone commands.
 
 ```bash
 cd ~/Projects/home/hyprdots
-./backup.sh
+bash scripts/backup.sh
 ./sync.sh
 ./doctor.sh
 ```
@@ -156,6 +157,11 @@ bash packages/linux/install.sh
 bash doctor/packages.sh
 ```
 
+These two files are the optional `apps` group. On a machine installed with
+the `core` profile the installer reports that the group is not selected and
+installs nothing, and `doctor/packages.sh` skips the installed-package check.
+Cross-platform command-line tools belong in appdots' `packages/groups.txt`.
+
 `bash packages/linux/core.sh` is a compatibility wrapper for the same
 installer; it is not a declarations-only file. Both install packages through
 Omarchy and require network/package privileges. Removing a name from a
@@ -165,10 +171,10 @@ package-management commands after checking whether another repo needs it.
 Plugin dependencies are separate from personal packages:
 
 ```bash
-./setup-plugins.sh --help
-./setup-plugins.sh --no      # print missing packages/manual steps; install nothing
-./setup-plugins.sh           # offer package installation in an interactive terminal
-./setup-plugins.sh --yes     # accept package installation without the prompt
+bash scripts/setup-plugins.sh --help
+bash scripts/setup-plugins.sh --no      # print missing packages/manual steps; install nothing
+bash scripts/setup-plugins.sh           # offer package installation in an interactive terminal
+bash scripts/setup-plugins.sh --yes     # accept package installation without the prompt
 bash doctor/plugin-readiness.sh
 ```
 
@@ -336,7 +342,7 @@ example, the optional calendar:
 
 ```bash
 omarchy plugin enable tmn73.calendar --section right
-./setup-plugins.sh --no
+bash scripts/setup-plugins.sh --no
 git diff -- active/omarchy/.config/omarchy/shell.json
 ./doctor.sh
 ```
@@ -365,7 +371,7 @@ git -C "$plugin_dir" diff HEAD "$plugin_revision"
 printf '%s\n' "$plugin_revision"
 nvim config/plugins.lock.tsv
 ./sync.sh
-./setup-plugins.sh --no
+bash scripts/setup-plugins.sh --no
 ./doctor.sh
 ```
 

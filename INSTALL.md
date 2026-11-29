@@ -1,10 +1,45 @@
 # Unattended Hyprdots installation
 
-This owner entrypoint reuses `bootstrap.sh` for backups, declared packages,
+`./install.sh` is the one entry point, by hand or from Setupdots. It handles backups, declared packages,
 registration, links, pinned themes/plugins, stock-theme retirement, and enabled
-plugin dependencies. Plugin setup runs with `--yes`. Bootstrap's doctor and a
-final doctor must pass. Existing interactive bootstrap and routine sync remain
-available. Calling `install.sh` without a mode does not install anything.
+plugin dependencies, then runs `doctor.sh`, which must pass. Unattended plugin
+setup runs with `--yes`. Routine sync remains available. Calling `install.sh`
+with no arguments prints help and installs nothing. There is no separate
+bootstrap script any more.
+
+## Profiles
+
+The desktop layer (Hyprland config, pinned themes and plugins, and plugin
+dependencies) always installs as a whole. The personal packages in
+`packages/linux/pacman.txt` and `aur.txt` form the one optional group, `apps`.
+
+| Profile | Installs |
+| --- | --- |
+| `full` (default) | The desktop layer and the `apps` group. |
+| `core` | The desktop layer only. |
+
+```bash
+./install.sh list           # the menu; changes nothing
+./install.sh full           # the desktop and the personal apps
+./install.sh core           # the desktop without personal apps
+./install.sh add apps       # add the apps later
+./install.sh remove apps    # stop installing and checking them
+```
+
+Run from a terminal, these ask for your sudo password once, up front. Add
+`--non-interactive` for a fully unattended run, which is also what Setupdots
+uses; it needs sudo that works without a password (Setupdots'
+`scripts/unattended-sudo.sh` can grant and remove that) and, like every
+Hyprdots install, a logged-in desktop session. The option forms
+(`--profile`, `--with`, `--without`, `--list`, `--check`) mean the same.
+
+`--profile` starts a fresh selection; `--with` and `--without` adjust the
+recorded one. Leaving `apps` out does not uninstall packages. An unknown
+profile or group stops with exit 2 before anything changes. The selection is
+recorded in `$XDG_STATE_HOME/hyprdots/selection`, outside Git; a machine with
+no record is treated as `full`. Hyprdots always installs its packages, so
+`--packages check` is rejected. DevOps tools such as Terraform and the GitHub
+CLI are owned by appdots' `devops` group, not by this repository.
 
 ## Prerequisites and ownership
 
@@ -37,8 +72,9 @@ separate follow-up work, not implied by a passing existing doctor.
 ## Calling contract
 
 ```bash
-./install.sh --check
-./install.sh --non-interactive
+./install.sh --list
+./install.sh --check [--profile NAME] [--with apps] [--without apps]
+./install.sh --non-interactive [the same selection options]
 # Optional parent directory for this run's private logs:
 ./install.sh --non-interactive --log-dir /path/outside/git/install-logs
 ./install.sh --help

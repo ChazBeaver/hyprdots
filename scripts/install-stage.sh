@@ -3,9 +3,26 @@ set -euo pipefail
 IFS=$'\n\t'
 REPO_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd -P)"
 source "$REPO_DIR/lib/log.sh"
-export DOTFILES_NONINTERACTIVE=1
+source "$REPO_DIR/lib/selection.sh"
+# A manual ./install.sh run records its selection here and then runs
+# the install steps itself, so only the unattended stages force non-interactive mode.
+[[ "${1:-}" == record ]] || export DOTFILES_NONINTERACTIVE=1
+
+# Combine the caller's request with this machine's recorded selection. Unknown
+# names stop here with status 2, before anything is changed.
+resolve_request() {
+  hypr_selection_merge "${DOTFILES_INSTALL_PROFILE:-}" "${DOTFILES_INSTALL_WITH:-}" "${DOTFILES_INSTALL_WITHOUT:-}"
+  hypr_selection_validate || exit 2
+  case "${DOTFILES_INSTALL_PACKAGES:-}" in
+    ''|install) ;;
+    *) log_err 'Hyprdots always installs its packages; --packages check is not supported.'; exit 2 ;;
+  esac
+}
+
 case "${1:-}" in
+  list) hypr_selection_list ;;
   preflight)
+    resolve_request
     [[ "$(uname -s)" == Linux ]] || { log_err 'Hyprdots installs only on Linux.'; exit 4; }
     [[ "$(id -u)" != 0 ]] || { log_err 'Run as the target desktop user, not root.'; exit 4; }
     [[ -f /usr/share/omarchy/default/hypr/bootstrap.lua ]] || { log_err 'Install Omarchy Quattro first.'; exit 4; }
@@ -15,7 +32,10 @@ case "${1:-}" in
     [[ -n "${HYPRLAND_INSTANCE_SIGNATURE:-}" && -n "${WAYLAND_DISPLAY:-}" ]] || { log_err 'Run from a logged-in Omarchy desktop session.'; exit 4; }
     hyprctl -j monitors >/dev/null || { log_err 'The Hyprland session is unavailable.'; exit 4; }
     [[ "${HYPRDOTS_OFFLINE:-0}" != 1 ]] || { log_err 'Unattended installation requires online theme/plugin acquisition and activation.'; exit 4; }
-    bash "$REPO_DIR/packages/linux/install.sh" --check
+    # The package check must see the requested selection, which is not recorded yet.
+    HYPRDOTS_SELECTION_PENDING=1 HYPRDOTS_PENDING_PROFILE="$HYPR_SEL_PROFILE" \
+      HYPRDOTS_PENDING_WITH="$HYPR_SEL_WITH" HYPRDOTS_PENDING_WITHOUT="$HYPR_SEL_WITHOUT" \
+      bash "$REPO_DIR/packages/linux/install.sh" --check
     # Retirement remains owned by its existing helper. Check authorization in
     # the same detached execution context used by the installer.
     sudo -n -l -- /usr/bin/python3 -B "$REPO_DIR/scripts/retire-stock-themes.py" --non-interactive --user-home "$HOME" >/dev/null || {
@@ -49,7 +69,15 @@ case "${1:-}" in
     locked_themes_each check_theme
     log_ok 'Unattended installation prerequisites are ready.'
     ;;
-  install) exec "$REPO_DIR/bootstrap.sh" ;;
+  record)
+    # Used by a manual ./install.sh run, which then runs the install steps in the terminal.
+    resolve_request
+    hypr_selection_write
+    log_info "Installing profile $HYPR_SEL_PROFILE" ;;
+  install)
+    resolve_request
+    hypr_selection_write
+    exec "$REPO_DIR/scripts/install-steps.sh" ;;
   verify) exec "$REPO_DIR/doctor.sh" ;;
-  *) log_err 'Expected preflight, install, or verify.'; exit 2 ;;
+  *) log_err 'Expected list, preflight, record, install, or verify.'; exit 2 ;;
 esac

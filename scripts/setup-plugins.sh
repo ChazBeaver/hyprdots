@@ -2,14 +2,14 @@
 set -euo pipefail
 IFS=$'\n\t'
 
-REPO_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]:-${(%):-%N}}")" &>/dev/null && pwd)"
+REPO_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]:-${(%):-%N}}")/.." &>/dev/null && pwd)"
 source "$REPO_DIR/lib/log.sh"
 source "$REPO_DIR/lib/detect.sh"
 source "$REPO_DIR/lib/plugin-requirements.sh"
 
 usage() {
   cat <<'EOF'
-Usage: ./setup-plugins.sh [--yes|--no]
+Usage: bash scripts/setup-plugins.sh [--yes|--no]
 
   --yes  Install safe package dependencies without prompting.
   --no   Never install packages; print the commands needed instead.

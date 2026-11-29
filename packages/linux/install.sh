@@ -9,6 +9,16 @@ read_manifest() {
   awk '{ sub(/#.*/, ""); gsub(/^[[:space:]]+|[[:space:]]+$/, ""); if (length) print }' "$file"
 }
 
+source "$SCRIPT_DIR/../../lib/selection.sh"
+apps_status=0
+hypr_selection_has_group apps || apps_status=$?
+if (( apps_status == 1 )); then
+  printf '%s\n' 'The apps group is not selected on this machine; no personal packages to install.'
+  exit 0
+elif (( apps_status != 0 )); then
+  exit 2
+fi
+
 mapfile -t pacman_packages < <(read_manifest "$SCRIPT_DIR/pacman.txt")
 mapfile -t aur_packages < <(read_manifest "$SCRIPT_DIR/aur.txt")
 

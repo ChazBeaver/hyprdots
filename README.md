@@ -9,22 +9,27 @@ ownership of application configs managed by
 See the [manual operations guide](MANUAL.md) for complete examples of every
 script, theme lifecycle, plugin/package maintenance, recovery, and tests.
 
-For automated new-machine setup, use [`install.sh --non-interactive`](INSTALL.md).
+[INSTALL.md](INSTALL.md) is the full installer reference, including the unattended `--non-interactive` form.
 The contract documents prerequisite checks, private logs, failures, and recovery.
 
 ## Fresh Omarchy Quattro build
 
 Personal repositories live under `~/Projects/home/<repo>` on every machine.
-Create that parent before cloning, then bootstrap this checkout:
+Create that parent before cloning, then install this checkout:
 
 ```bash
 mkdir -p ~/Projects/home
 git clone <repo-url> ~/Projects/home/hyprdots
 cd ~/Projects/home/hyprdots
-./bootstrap.sh
+./install.sh full
 ```
 
-Bootstrap is the one-time convergence command. It verifies Quattro, backs up
+There are four commands: `./install.sh` (install or change what is installed),
+`./sync.sh` (re-apply after a `git pull` or an edit), `./doctor.sh` (read-only
+health check), and `./themes.sh` (theme pins). `./install.sh list` shows the
+profiles.
+
+`./install.sh` is the convergence command for a new machine. It verifies Quattro, backs up
 conflicting paths owned by this repository, installs declared packages, links
 configuration, offers to install safe dependencies for enabled plugins,
 reloads active services when possible, and runs diagnostics.
@@ -43,7 +48,7 @@ Run read-only diagnostics at any time with:
 
 ## Environment
 
-`bootstrap.sh` creates or repairs `HYPR_DOTS_DIR` and the `hyprdots` alias in
+`./install.sh` creates or repairs `HYPR_DOTS_DIR` and the `hyprdots` alias in
 `~/.dotfiles-env.sh` before installation begins. `sync.sh` converges the same
 entries on later runs, including when the repository has moved.
 
@@ -170,7 +175,7 @@ After syncing the same-name personal replacement, run `./themes.sh retire-stock`
 It verifies the pinned vault link, installs a narrow `NoExtract` rule through
 `/etc/pacman.d/hyprdots-retired-themes.conf`, and removes only the listed stock
 directories. Administrator authentication is required when changes are needed.
-Bootstrap refreshes themes again after retirement; doctor detects missing exclusions or restored
+The installer refreshes themes again after retirement; doctor detects missing exclusions or restored
 stock files. Routine sync remains unprivileged. All other packaged themes are
 left intact, and the personal theme receives no packaged overlay on selection.
 
@@ -193,21 +198,25 @@ managed link is created.
 
 ## Personal packages
 
-Repository packages are one-per-line in:
+Personal packages are the optional `apps` group. The `full` profile (the
+default) installs it; `./install.sh core` installs
+the desktop layer without it, and `./install.sh add apps` adds it later
+([INSTALL.md](INSTALL.md)). They are listed one-per-line in:
 
 - `packages/linux/pacman.txt` for packages available through configured Arch or
   Omarchy repositories.
 - `packages/linux/aur.txt` for packages available only from the AUR.
 
-Add package names, not versions. `bootstrap.sh` uses `omarchy pkg add` and
+Add package names, not versions. `./install.sh` uses `omarchy pkg add` and
 `omarchy pkg aur add`, so installation is idempotent and follows Quattro's
 package tooling. Packages already owned by Quattro or appdots must not be
 duplicated here.
 
-The current personal set includes Terraform, 1Password and its CLI, GitHub CLI,
-Signal, Spotify, Typora, Rust, fwupd, and KeePassXC. KeePassXC is deliberately
-also listed by appdots so either repository's bootstrap can install the app;
-neither repository persists its vault or sensitive settings.
+The current personal set is Signal, Spotify, Typora, Rust, and fwupd
+(`./install.sh --list` prints it). Terraform and the GitHub CLI moved to
+appdots' `devops` add-on group so they can also be installed on machines
+without Omarchy. KeePassXC is installed by appdots; neither repository
+persists its vault or sensitive settings.
 
 Packages needed only by shell plugins are declared separately in
 `config/plugin-requirements.json`. This keeps plugin ownership visible and
@@ -232,7 +241,7 @@ Plugins have three ownership tiers:
 
 1. Personal `chaz.*` plugins are source-controlled directly under
    `active/omarchy/.config/omarchy/plugins/`. They are part of the desktop and
-   are linked into place by `bootstrap.sh` and `sync.sh`.
+   are linked into place by `./install.sh` and `sync.sh`.
 2. Selected third-party plugins are recorded by repository and exact commit in
    `config/plugins.lock.tsv`, whether currently enabled or merely kept for
    future use. Sync installs missing checkouts and restores clean checkouts to
@@ -248,11 +257,11 @@ running, confirms that installed plugins match the enabled state in
 `shell.json`.
 
 `config/plugin-requirements.json` describes what an enabled plugin needs after
-its checkout exists. `./setup-plugins.sh` checks only enabled plugins, offers
+its checkout exists. `bash scripts/setup-plugins.sh` checks only enabled plugins, offers
 once to install validated Arch/AUR packages, and prints any remaining manual
 steps. Use `--yes` to accept safe package installation without a prompt or
 `--no` to print the commands without installing. Declining a hard dependency
-leaves bootstrap incomplete and returns a nonzero status.
+leaves the install incomplete and returns a nonzero status.
 
 Authentication, OAuth, payment enrollment, hardware enrollment, tokens,
 plugin-provided setup scripts, and user-service creation are never launched

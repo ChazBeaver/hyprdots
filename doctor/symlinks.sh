@@ -64,7 +64,7 @@ done < "$RETIRED_LINKS"
 
 if (( BLOCKED )); then
   log_warn "Sync cannot replace a blocked path and reports itself incomplete until it is moved"
-  log_info "Check what owns each blocked path; move it aside with ./backup.sh, then run ./sync.sh"
+  log_info "Check what owns each blocked path; move it aside with bash scripts/backup.sh, then run ./sync.sh"
   exit 1
 fi
 if (( DRIFT )); then

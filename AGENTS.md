@@ -2,8 +2,10 @@
 
 Hyprdots is the personal layer over an Omarchy Quattro install: Hyprland Lua
 config, the Omarchy shell bar and personal plugins, pinned community plugins
-and themes, and a short package list. `README.md` explains the design; this
-file covers only what an agent must do differently here.
+and themes, and a short package list. The desktop layer always installs as a
+whole; the package list is the one optional group, `apps`, which the `core`
+profile leaves out. `README.md` explains the design; this file covers only
+what an agent must do differently here.
 
 ## Boundaries
 
@@ -14,6 +16,16 @@ file covers only what an agent must do differently here.
   Libraries, tests, and documentation supporting those paths also belong here.
   Application configs belong to appdots; global agent rules and portable
   skills belong to agentdots. Repository procedures belong in `.agents/skills/`.
+- Personal desktop packages go in `packages/linux/pacman.txt` or `aur.txt`,
+  one name per line; together they are the `apps` group. Cross-platform
+  command-line tools, including DevOps tools such as Terraform and the GitHub
+  CLI, belong to appdots' groups, never here: one repository owns each
+  program, and `doctor/packages.sh` fails on overlap.
+- Profiles are in `packages/profiles.txt` (`full = apps`, `core =`). Config,
+  themes, and plugins depend on each other and are not selectable; do not
+  split them into groups without a decision from the user. The machine's
+  selection is recorded outside Git in `$XDG_STATE_HOME/hyprdots/selection`
+  and changed only through `./install.sh`; read it through `lib/selection.sh`.
 - Do not commit or push unless asked. Leave changes in the working tree and
   offer a Conventional Commit message labeled with the repository name.
 - Never write secrets, tokens, or machine-local state into the repo.
@@ -27,7 +39,17 @@ file covers only what an agent must do differently here.
 hyprctl reload && hyprctl configerrors   # after any change under active/omarchy/.config/hypr
 ```
 
-`bootstrap.sh` is for a fresh machine only. Do not run it to test a change.
+`./install.sh` installs packages and changes the desktop. Do not run an
+install (`./install.sh` with a profile, `add`, `remove`, or `reinstall`) to
+test a change; `./install.sh list` and `./install.sh check` are read-only.
+
+A manual install asks for sudo once through `lib/sudo-once.sh`; the unattended
+form (`--non-interactive`) must never prompt.
+
+Four commands are meant for the user: `install.sh`, `sync.sh`, `doctor.sh`,
+and `themes.sh`. Everything else that runs lives under `scripts/` (the
+install steps, backup, plugin setup) and is called by those. Do not add
+another top-level script; extend one of the four.
 Fixture tests run without a desktop session. Sync activates managed changes;
 doctor checks the installed machine and needs access to live desktop sockets.
 `MANUAL.md` describes the individual suites and diagnostic checks.

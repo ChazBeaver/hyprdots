@@ -73,7 +73,7 @@ link_item() {
       return 1
     fi
   elif [[ -e "$target" ]]; then
-    log_err "Refusing real path: $target (run ./backup.sh first)"
+    log_err "Refusing real path: $target (run bash scripts/backup.sh first)"
     return 1
   fi
 

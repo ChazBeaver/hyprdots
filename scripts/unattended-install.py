@@ -4,6 +4,7 @@ import argparse
 import fcntl
 import json
 import os
+import re
 from pathlib import Path
 import signal
 import subprocess
@@ -11,8 +12,24 @@ import sys
 import tempfile
 
 
-def run_stage(repo, stage, env, log=None):
-    print(f"==> {stage}", flush=True)
+NAME = re.compile(r'[a-z][a-z0-9-]*')
+
+
+def names(values, parser, option):
+    """Flatten repeated, comma-separated option values into validated names."""
+    result = []
+    for value in values or []:
+        for name in value.split(','):
+            if not NAME.fullmatch(name):
+                parser.error(f'{option}: invalid name {name!r}')
+            if name not in result:
+                result.append(name)
+    return result
+
+
+def run_stage(repo, stage, env, log=None, quiet=False):
+    if not quiet:
+        print(f"==> {stage}", flush=True)
     if log:
         log.write(f"==> {stage}\n".encode())
     child = subprocess.Popen(
@@ -55,9 +72,28 @@ def main():
     parser.add_argument('--non-interactive', action='store_true', help='Run the unattended installation')
     parser.add_argument('--check', action='store_true', help='Read-only prerequisite check; no log files')
     parser.add_argument('--log-dir', type=Path, help='Parent directory for private per-run logs')
+    parser.add_argument('--list', action='store_true', help='Print profiles and groups; changes nothing')
+    parser.add_argument('--profile', help='Profile to install; starts a fresh selection')
+    parser.add_argument('--with', dest='with_groups', action='append', metavar='GROUP',
+                        help='Add a group to the selection (repeatable or comma-separated)')
+    parser.add_argument('--without', dest='without_groups', action='append', metavar='GROUP',
+                        help='Remove a group from the selection')
+    parser.add_argument('--packages', choices=('install', 'check'),
+                        help='install: use the package manager; check: only report missing programs')
     args = parser.parse_args()
-    if not args.non_interactive and not args.check:
-        parser.error('specify --non-interactive or --check')
+    selection = {
+        'profile': names([args.profile] if args.profile else [], parser, '--profile'),
+        'with': names(args.with_groups, parser, '--with'),
+        'without': names(args.without_groups, parser, '--without'),
+    }
+    both = [name for name in selection['with'] if name in selection['without']]
+    if both:
+        parser.error('--with and --without name the same group: ' + ', '.join(both))
+    if args.list:
+        if args.non_interactive or args.check or args.log_dir or any(selection.values()) or args.packages:
+            parser.error('--list takes no other options')
+    elif not args.non_interactive and not args.check:
+        parser.error('specify --non-interactive, --check, or --list')
     if args.check and args.log_dir:
         parser.error('--check does not write logs')
     repo = Path(__file__).resolve().parents[1]
@@ -68,6 +104,12 @@ def main():
                GIT_ASKPASS='/usr/bin/false', SSH_ASKPASS='/usr/bin/false',
                SSH_ASKPASS_REQUIRE='never', SUDO_ASKPASS='/usr/bin/false',
                GIT_SSH_COMMAND='ssh -o BatchMode=yes -o StrictHostKeyChecking=yes -o ConnectTimeout=15')
+    env.update(DOTFILES_INSTALL_PROFILE=''.join(selection['profile']),
+               DOTFILES_INSTALL_WITH=' '.join(selection['with']),
+               DOTFILES_INSTALL_WITHOUT=' '.join(selection['without']),
+               DOTFILES_INSTALL_PACKAGES=args.packages or '')
+    if args.list:
+        return run_stage(repo, 'list', env, quiet=True)
     if args.check:
         return run_stage(repo, 'preflight', env)
     os.umask(0o077)
@@ -108,6 +150,8 @@ def main():
             finally:
                 (run / 'result.json').write_text(json.dumps({
                     'repository': name, 'exit_code': result, 'stages': records,
+                    'request': dict(selection, profile=''.join(selection['profile']),
+                                    packages=args.packages or ''),
                 }, indent=2) + '\n')
         print(f'{name}: {"complete" if result == 0 else "incomplete"} (exit {result}); log: {run / "output.log"}')
         return result

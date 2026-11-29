@@ -61,7 +61,9 @@ expect_ready 0
 
 # Exercise the actual package entrypoint with readiness isolated above.
 cp "$repo"/packages/linux/* "$fixture/repo/packages/linux/"
-cp "$repo/lib/log.sh" "$fixture/repo/lib/"
+cp "$repo/lib/log.sh" "$repo/lib/selection.sh" "$fixture/repo/lib/"
+cp "$repo/packages/profiles.txt" "$fixture/repo/packages/"
+export HYPRDOTS_SELECTION_FILE="$fixture/selection"
 printf '%s\n' 'unattended_linux_ready() { return "${READINESS_EXIT:-0}"; }' > "$fixture/repo/lib/unattended.sh"
 export APP_DOTS_DIR="$fixture/repo" DOTFILES_NONINTERACTIVE=1
 if [[ -f "$fixture/repo/packages/linux/install.sh" ]]; then
@@ -85,4 +87,19 @@ run_package 0
 grep -q '^sudo -n pacman -S --needed --noconfirm -- ' "$INSTALL_TEST_LOG" || fail 'missing noninteractive package transaction'
 ! grep -Eq -- '(-Sy|omarchy update)' "$INSTALL_TEST_LOG" || fail 'unattended package additions updated databases'
 PACKAGE_EXIT=42 run_package 42
-printf '%s\n' 'PASS: unattended package readiness, authorization, transaction, and failure propagation'
+# The core profile leaves the optional apps group out entirely.
+printf 'profile=core\nwith=\nwithout=\n' > "$fixture/selection"
+run_package 0
+[[ ! -s "$INSTALL_TEST_LOG" ]] || fail 'core profile still ran a package command'
+printf 'profile=core\nwith=apps\nwithout=\n' > "$fixture/selection"
+run_package 0
+grep -q '^sudo -n pacman -S --needed --noconfirm -- ' "$INSTALL_TEST_LOG" || fail 'apps add-on did not install on the core profile'
+printf 'profile=full\nwith=\nwithout=apps\n' > "$fixture/selection"
+run_package 0
+[[ ! -s "$INSTALL_TEST_LOG" ]] || fail '--without apps still ran a package command'
+rm -f "$fixture/selection"
+# Shipped lists: full includes apps, core does not, and DevOps tools moved to appdots.
+source "$repo/lib/selection.sh"
+[[ "$(hypr_profile_groups full)" == apps && -z "$(hypr_profile_groups core)" ]] || fail 'unexpected shipped profiles'
+! grep -Eq '^(terraform|github-cli)$' "$repo/packages/linux/pacman.txt" || fail 'DevOps tools are still declared by hyprdots'
+printf '%s\n' 'PASS: unattended package readiness, authorization, transaction, failure propagation, and the optional apps group'
