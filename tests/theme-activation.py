@@ -99,7 +99,7 @@ class ActivationTest(unittest.TestCase):
             path = self.current / 'background'
             path.unlink(missing_ok=True)
             path.symlink_to(Path(args[4]).resolve())
-        elif args[2:4] == ['switcher', '--preload']:
+        elif args[2:4] == ['switcher', '--print-rows']:
             # Model the packaged selector's cache shortcut: nested edits would
             # be missed without invalidating its fast signature first.
             selector = self.cache_home / 'omarchy/theme-selector'
@@ -160,7 +160,7 @@ class ActivationTest(unittest.TestCase):
         self.edit('two')
         self.calls.clear()
         self.sync()
-        self.assertEqual(self.desktop_actions(), [('omarchy', 'theme', 'switcher', '--preload')])
+        self.assertEqual(self.desktop_actions(), [('omarchy', 'theme', 'switcher', '--print-rows')])
 
     def test_retains_selected_wallpaper_and_updated_bytes(self):
         self.sync()
@@ -277,7 +277,7 @@ class ActivationTest(unittest.TestCase):
         self.assertIn(('omarchy', 'theme', 'set', 'one'), self.calls)
 
     def test_preview_failure_retries_without_reapplying_successful_theme(self):
-        self.failure = ('switcher', '--preload')
+        self.failure = ('switcher', '--print-rows')
         with self.assertRaisesRegex(RuntimeError, 'injected'):
             self.sync()
         self.assertTrue(self.refresh.active_receipt.exists())
@@ -285,7 +285,7 @@ class ActivationTest(unittest.TestCase):
         self.failure = None
         self.calls.clear()
         self.sync()
-        self.assertEqual(self.desktop_actions(), [('omarchy', 'theme', 'switcher', '--preload')])
+        self.assertEqual(self.desktop_actions(), [('omarchy', 'theme', 'switcher', '--print-rows')])
 
     def test_missing_preview_cache_is_rebuilt(self):
         self.sync()
@@ -294,7 +294,7 @@ class ActivationTest(unittest.TestCase):
             self.refresh.check()
         self.calls.clear()
         self.sync()
-        self.assertEqual(self.desktop_actions(), [('omarchy', 'theme', 'switcher', '--preload')])
+        self.assertEqual(self.desktop_actions(), [('omarchy', 'theme', 'switcher', '--print-rows')])
 
     def test_nested_wallpaper_edit_invalidates_only_preview_thumbnails(self):
         self.sync()
@@ -321,7 +321,7 @@ class ActivationTest(unittest.TestCase):
         self.assertFalse(old_thumbnail.exists())
         self.assertTrue(other_thumbnail.exists())
         self.assertFalse(fast_signature.exists())
-        self.assertEqual(self.desktop_actions(), [('omarchy', 'theme', 'switcher', '--preload')])
+        self.assertEqual(self.desktop_actions(), [('omarchy', 'theme', 'switcher', '--print-rows')])
 
     def test_selection_changed_before_or_during_refresh_is_respected(self):
         stamp = self.refresh.active_stamp('one')

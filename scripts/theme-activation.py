@@ -285,7 +285,9 @@ class ThemeActivation:
             if preview_pending or active_pending:
                 self.preview_receipt.unlink(missing_ok=True)
                 self.invalidate_picker()
-                self.run(['omarchy', 'theme', 'switcher', '--preload'])
+                # --print-rows rebuilds the picker's preview index and returns. Omarchy 4.5's
+                # switcher ignores --preload and opens the picker, which waits for the user.
+                self.run(['omarchy', 'theme', 'switcher', '--print-rows'])
                 if not self.previews_match():
                     raise RuntimeError('Theme preview refresh did not produce the expected previews')
                 write_receipt(self.preview_receipt, sources=previews)
