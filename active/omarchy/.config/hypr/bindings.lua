@@ -13,6 +13,10 @@ o.bind_toggle("SUPER + CTRL + ALT + N", "Toggle nightlight", "nightlight")
 hl.unbind("SUPER + CTRL + ALT + W")
 o.bind("SUPER + CTRL + ALT + W", "Toggle Meteobar", "omarchy-shell shell toggle chaz-weather")
 
+-- Time notification with a 12-hour clock (Omarchy's default shows 24-hour time).
+hl.unbind("SUPER + CTRL + ALT + T")
+o.bind("SUPER + CTRL + ALT + T", "Show time", "hypr-notification-time")
+
 -- Theme menu uses a personal modifier chord.
 hl.unbind("SUPER + SHIFT + CTRL + SPACE")
 o.bind("SUPER + ALT + CTRL + SPACE", "Theme menu", "omarchy-menu toggle theme")

@@ -13,6 +13,7 @@ active/omarchy/.config/omarchy/plugins/chaz.idle	.config/omarchy/plugins/chaz.id
 active/omarchy/.config/omarchy/plugins/chaz-weather	.config/omarchy/plugins/chaz-weather
 active/omarchy/.config/omarchy/plugins/chaz.todo	.config/omarchy/plugins/chaz.todo
 bin/linux/hypr-opacity-cycle.sh	.local/bin/hypr-opacity-cycle
+bin/linux/hypr-notification-time.sh	.local/bin/hypr-notification-time
 bin/linux/hyprdots-theme-hook.sh	.config/omarchy/hooks/theme-set.d/hyprdots-pin-theme
 bin/linux/hyprdots-theme-remove.sh	.local/bin/hyprdots-theme-remove
 active/omarchy/.config/omarchy/extensions/omarchy-menu.jsonc	.config/omarchy/extensions/omarchy-menu.jsonc
