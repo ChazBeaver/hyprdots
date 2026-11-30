@@ -293,6 +293,27 @@ class ThemeActivation:
                 write_receipt(self.preview_receipt, sources=previews)
                 print('Refreshed managed theme previews.')
 
+    def record(self, slug):
+        """Record an activation Omarchy itself just made (its theme menu).
+
+        Omarchy applies the managed checkout as it is on disk, so the result is
+        what sync would have produced; recording it keeps the check from
+        reporting a theme the user simply selected as unverified. Previews are
+        left to sync, which is the only step that rebuilds them.
+        """
+        if slug not in self.entries or self.selected() != slug:
+            return
+        if not (self.current / 'theme/colors.toml').is_file():
+            return
+        self.state.mkdir(parents=True, exist_ok=True)
+        with (self.state / 'sync.lock').open('a') as stream:
+            fcntl.flock(stream, fcntl.LOCK_EX)
+            if self.selected() != slug:
+                return
+            write_receipt(self.active_receipt, slug=slug, source=self.active_stamp(slug),
+                          contents=tree_digest(self.current / 'theme'))
+        print(f'Recorded the active managed theme: {slug}.')
+
     def check(self):
         problems = []
         slug = self.selected()
@@ -310,7 +331,8 @@ class ThemeActivation:
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('action', choices=('sync', 'check'))
+    parser.add_argument('action', choices=('sync', 'check', 'record'))
+    parser.add_argument('slug', nargs='?', help='with record: the theme Omarchy just selected')
     parser.add_argument('--user-home', type=Path, required=True)
     parser.add_argument('--lock', type=Path, required=True)
     args = parser.parse_args()
@@ -320,6 +342,10 @@ def main():
                                      Path(os.environ.get('XDG_CACHE_HOME') or args.user_home / '.cache'))
         if args.action == 'check':
             activation.check()
+        elif args.action == 'record':
+            if not args.slug:
+                parser.error('record needs the theme slug')
+            activation.record(args.slug)
         else:
             offline = any(os.environ.get(key) == '1' for key in
                           ('HYPRDOTS_OFFLINE', 'OMARCHY_THEME_OFFLINE', 'OMARCHY_THEME_HEADLESS'))

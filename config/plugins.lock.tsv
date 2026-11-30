@@ -2,7 +2,6 @@
 # Enabled by active/omarchy/.config/omarchy/shell.json
 jankeesvw.herdr	https://github.com/jankeesvw/omarchy-herdr.git	d63f23382f06709c6e48b045f8b355320f3bbfde
 akitaonrails.ai-usagebar	https://github.com/akitaonrails/ai-usagebar.git	4f88b361e96d594204a0f534e7564ced40fd86cd
-omaplug	https://github.com/fross100/omaplug.git	7059e0fba661f7c1ce0d6a7309aad3879274c1e1
 
 # Installed for future use, but not enabled
 io.github.bitshiftxr.atrium	https://github.com/bitshiftxr/atrium.git	1cbdc4821d2ec8ef648e3f0356902c9e54a20758

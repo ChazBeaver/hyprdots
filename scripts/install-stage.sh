@@ -41,6 +41,7 @@ case "${1:-}" in
     sudo -n -l -- /usr/bin/python3 -B "$REPO_DIR/scripts/retire-stock-themes.py" --non-interactive --user-home "$HOME" >/dev/null || {
       log_err 'Authorize the stock-theme retirement helper before installation.'; exit 4;
     }
+    bash "$REPO_DIR/scripts/install-udev-rules.sh" --check
     source "$REPO_DIR/lib/plugin-requirements.sh"
     plugin_requirements_validate || { log_err 'Invalid plugin requirements.'; exit 4; }
     requirements="$(plugin_requirements_package_rows)"

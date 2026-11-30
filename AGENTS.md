@@ -16,6 +16,9 @@ what an agent must do differently here.
   Libraries, tests, and documentation supporting those paths also belong here.
   Application configs belong to appdots; global agent rules and portable
   skills belong to agentdots. Repository procedures belong in `.agents/skills/`.
+- Device rules go in `config/udev/` and are installed only by
+  `scripts/install-udev-rules.sh` during `./install.sh`; never write to
+  `/etc/udev/rules.d/` another way, and never flash a device as a test.
 - Personal desktop packages go in `packages/linux/pacman.txt` or `aur.txt`,
   one name per line; together they are the `apps` group. Cross-platform
   command-line tools, including DevOps tools such as Terraform and the GitHub

@@ -66,13 +66,6 @@
         { "title": "The optional Motion Wallpaper CLI and desktop integration remain manual", "command": "~/.config/omarchy/plugins/nosignal.motion-wallpaper/wallpaper.sh" }
       ]
     },
-    "omaplug": {
-      "checks": [
-        { "type": "command", "target": "git", "severity": "required", "message": "Git is unavailable for Omaplug" },
-        { "type": "command", "target": "jq", "severity": "required", "message": "jq is unavailable for Omaplug" },
-        { "type": "command", "target": "omarchy", "severity": "required", "message": "Omarchy CLI is unavailable for Omaplug" }
-      ]
-    },
     "riclib.agentsview": {
       "checks": [
         { "type": "command", "target": "agentsview", "severity": "required", "message": "AgentsView is not installed" },

@@ -1,8 +1,11 @@
 #!/usr/bin/env bash
-# Omarchy theme-set hook: pin a theme that `omarchy theme install` just cloned.
+# Omarchy theme-set hook: pin a theme that `omarchy theme install` just cloned,
+# and record a pinned theme chosen from Omarchy's menu as activated, so
+# doctor does not report it as unverified.
 # Linked to ~/.config/omarchy/hooks/theme-set.d/hyprdots-pin-theme by sync.sh.
-# It only acts on an unmanaged git clone, so re-selecting a pinned, stock, or
-# hand-made theme is a no-op. Opt out with HYPRDOTS_THEME_AUTOPIN=0.
+# Pinning only acts on an unmanaged git clone; stock and hand-made themes are
+# left alone. Opt out with HYPRDOTS_THEME_AUTOPIN=0 (hyprdots' own sync does,
+# because it records its activations itself).
 
 slug="${1:-}"
 [[ -n "$slug" ]] || exit 0
@@ -14,9 +17,15 @@ if [[ -z "${HYPR_DOTS_DIR:-}" && -f "$HOME/.dotfiles-env.sh" ]]; then
 fi
 [[ -n "${HYPR_DOTS_DIR:-}" && -x "$HYPR_DOTS_DIR/themes.sh" ]] || exit 0
 
+lock="$HYPR_DOTS_DIR/config/themes.lock.tsv"
+if grep -q "^$slug	" "$lock" 2>/dev/null; then
+  python3 -B "$HYPR_DOTS_DIR/scripts/theme-activation.py" record "$slug" \
+    --user-home "$HOME" --lock "$lock" >/dev/null 2>&1 || true
+  exit 0
+fi
+
 path="$HOME/.config/omarchy/themes/$slug"
 [[ -d "$path" && ! -L "$path" && -d "$path/.git" ]] || exit 0
-! grep -q "^$slug	" "$HYPR_DOTS_DIR/config/themes.lock.tsv" 2>/dev/null || exit 0
 
 notify() { command -v omarchy-notification-send >/dev/null && omarchy-notification-send "$@" || true; }
 

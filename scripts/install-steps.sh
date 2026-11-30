@@ -18,18 +18,21 @@ if [[ ! -d /usr/share/omarchy || ! -f /usr/share/omarchy/default/hypr/bootstrap.
   exit 1
 fi
 
-log_step "1/4 Backing up conflicting owned paths"
+log_step "1/5 Backing up conflicting owned paths"
 "$REPO_DIR/scripts/backup.sh"
 
-log_step "2/4 Installing declared personal packages"
+log_step "2/5 Installing declared personal packages"
 "$REPO_DIR/packages/linux/install.sh"
 
-log_step "3/4 Installing configuration"
+log_step "3/5 Installing device rules"
+"$REPO_DIR/scripts/install-udev-rules.sh"
+
+log_step "4/5 Installing configuration"
 "$REPO_DIR/sync.sh"
 "$REPO_DIR/themes.sh" retire-stock
 "$REPO_DIR/themes.sh" sync
 
-log_step "4/4 Preparing enabled plugin dependencies"
+log_step "5/5 Preparing enabled plugin dependencies"
 plugin_setup_status=0
 if [[ "${DOTFILES_NONINTERACTIVE:-0}" == 1 ]]; then
   "$REPO_DIR/scripts/setup-plugins.sh" --yes || plugin_setup_status=$?

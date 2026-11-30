@@ -1,0 +1,14 @@
+# ZSA keyboards (vendor 3297: Voyager, Moonlander): let the person signed in
+# at this computer flash and train them. Installed into /etc/udev/rules.d/ by
+# ./install.sh (scripts/install-udev-rules.sh); checked by doctor/udev-rules.sh.
+#
+# This follows ZSA's rules (github.com/zsa/wally/wiki/Linux-install) for the
+# same devices, but grants access to the signed-in user (uaccess) instead of
+# making the device writable by every account (MODE 0666, group plugdev).
+# The file name must sort before 73-seat-late.rules, which applies uaccess.
+
+# Oryx in Chromium (WebHID): flashing and live training.
+KERNEL=="hidraw*", ATTRS{idVendor}=="3297", MODE="0660", TAG+="uaccess"
+
+# The bootloader, for flashing from Chromium (WebUSB) or Keymapp.
+SUBSYSTEM=="usb", ENV{DEVTYPE}=="usb_device", ATTR{idVendor}=="3297", MODE="0660", TAG+="uaccess", SYMLINK+="ignition_dfu"

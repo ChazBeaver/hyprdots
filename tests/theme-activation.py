@@ -144,6 +144,34 @@ class ActivationTest(unittest.TestCase):
         self.assertEqual(self.desktop_actions(), [])
         self.assertEqual(self.refresh.active_receipt.stat().st_mtime_ns, receipt)
 
+    def omarchy_menu_switch(self, name):
+        # What Omarchy's theme menu does: apply the managed checkout as it is.
+        shutil.rmtree(self.current / 'theme')
+        shutil.copytree(self.themes / name, self.current / 'theme', symlinks=True)
+        (self.current / 'theme.name').write_text(name + '\n')
+
+    def test_theme_chosen_from_omarchys_menu_is_recorded_by_the_hook(self):
+        self.sync()
+        self.omarchy_menu_switch('two')
+        self.selected_wallpaper(self.current / 'theme/backgrounds/a.png')
+        with self.assertRaisesRegex(RuntimeError, 'unverified'):
+            self.refresh.check()
+        self.calls.clear()
+        with contextlib.redirect_stdout(io.StringIO()):
+            self.refresh.record('two')
+            self.refresh.check()
+        self.assertEqual(self.desktop_actions(), [])
+        # A theme that is not the selected one, or not managed, is never recorded.
+        receipt = self.refresh.active_receipt.read_bytes()
+        with contextlib.redirect_stdout(io.StringIO()):
+            self.refresh.record('one')
+            self.refresh.record('stock-theme')
+        self.assertEqual(self.refresh.active_receipt.read_bytes(), receipt)
+        # A later edit to the theme is still drift after recording.
+        self.edit('two')
+        with self.assertRaisesRegex(RuntimeError, 'stale source'):
+            self.refresh.check()
+
     def test_already_updated_checkout_still_refreshes_active_copy(self):
         self.sync()
         self.edit()

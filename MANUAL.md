@@ -71,6 +71,7 @@ Each check can be run from the repo root:
 | `bash doctor/plugins.sh` | Validate pins, plugin manifests, bar configuration, and baselines. |
 | `bash doctor/symlinks.sh` | Validate manifest-owned links and retired paths; names real files or foreign links that sync refuses to replace. |
 | `bash doctor/themes.sh` | Check theme pins, sources, links, active-theme freshness, and previews. |
+| `bash doctor/udev-rules.sh` | Check that each device rule in `config/udev/` is installed in `/etc/udev/rules.d/` exactly as shipped and passes `udevadm verify`. |
 | `bash scripts/misc/check-drift.sh` | Wrapper that runs the same aggregate doctor and returns its status. |
 
 Warnings can accompany a passing doctor; errors return nonzero. A socket
@@ -87,7 +88,7 @@ The runner discovers `tests/*.sh`, runs each script separately, continues
 after failures, and returns nonzero if any suite fails. The suites cover
 root sync with a blocked path, the symlink doctor, theme reconciliation and
 activation, the theme CLI and removal integration, plugin package
-requirements, stock-theme retirement, and weather behavior. They use
+requirements, stock-theme retirement, device rules, and weather behavior. They use
 temporary fixtures and no network. To investigate one area, run that script
 directly, for example `bash tests/themes-cli.sh`.
 Files under `lib/` are sourced internal helpers, not standalone commands.
@@ -146,6 +147,23 @@ packaged files under `/usr/share/omarchy/`. `hypr-opacity-cycle` (or
 `bash bin/linux/hypr-opacity-cycle.sh`) cycles transparent → blur → opaque,
 writes the selected state and reloads Hyprland; `SUPER+BACKSPACE` invokes it.
 Run `hyprctl configerrors` afterward when diagnosing it.
+
+## Device rules
+
+```bash
+cd ~/Projects/home/hyprdots
+nvim config/udev/50-zsa.rules   # one rule file per device family
+udevadm verify config/udev/50-zsa.rules
+bash doctor/udev-rules.sh
+./install.sh reinstall          # installs changed rules and reloads udev
+```
+
+Rule files are named `NN-name.rules` and must sort before
+`73-seat-late.rules`, which applies `TAG+="uaccess"`. The install step copies
+only files from `config/udev/`, never touches other files in
+`/etc/udev/rules.d/`, and refuses a rule that `udevadm verify` rejects. An
+unattended run checks during preflight that it may install them with
+`sudo -n` and stops with exit 4 otherwise.
 
 ## Packages and plugin setup
 

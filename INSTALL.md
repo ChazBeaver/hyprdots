@@ -66,8 +66,9 @@ Prepare authorization for those operations before the run.
 Hyprdots continues to own installed theme checkouts and pins. Registering an
 editable theme-vault clone is a separate operation. Setupdots owns the first
 theme choice and other initial preferences; this installer does not introduce
-a static default theme. Planned font convergence and Voyager permissions are
-separate follow-up work, not implied by a passing existing doctor.
+a static default theme. Device rules for flashing the ZSA Voyager are installed
+from `config/udev/` with `sudo -n` in this mode; preflight checks that
+authorization. Planned font convergence is separate follow-up work.
 
 ## Calling contract
 

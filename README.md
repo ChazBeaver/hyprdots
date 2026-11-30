@@ -76,6 +76,8 @@ Hyprdots manages only:
   and their idle settings.
 - The `hypr-opacity-cycle` helper.
 - Theme pin hooks and the personal override for Omarchy's Remove → Theme menu.
+- Device rules in [`config/udev/`](config/udev/), which `./install.sh` copies
+  into `/etc/udev/rules.d/` (see "Keyboard flashing" below).
 
 It deliberately does not manage Ghostty, Neovim, Zsh, Git, Yazi, Starship,
 KeePassXC settings, browser profiles, Waybar, UWSM, Alacritty, or broad
@@ -140,7 +142,9 @@ Installing a theme pins it automatically: sync links
 directory, and the hook pins any unmanaged git clone the moment Omarchy
 selects it, then sends a notification. Set `HYPRDOTS_THEME_AUTOPIN=0` to opt
 out. Either way the pin is only durable once `config/themes.lock.tsv` is
-committed.
+committed. When Omarchy's menu selects a theme that is already pinned, the same
+hook records it as activated, so `doctor/themes.sh` does not report it as
+unverified.
 
 Removing a theme through **Omarchy → Remove → Theme** also updates its pin
 automatically. Sync installs a personal `extensions/omarchy-menu.jsonc`
@@ -222,6 +226,21 @@ Packages needed only by shell plugins are declared separately in
 `config/plugin-requirements.json`. This keeps plugin ownership visible and
 prevents those dependencies from being duplicated in the general package
 manifests.
+
+## Keyboard flashing
+
+`config/udev/50-zsa.rules` lets the person signed in at this computer reach
+the ZSA Voyager (vendor `3297`), which Chromium needs to flash it from Oryx and
+Keymapp needs as a fallback. Typing works without it; only flashing and live
+training need it. It follows ZSA's published rules for the same devices but
+grants access through `uaccess` instead of making the keyboard writable by
+every account (`MODE 0666`) and needing a `plugdev` group.
+
+`./install.sh` installs it after `udevadm verify` accepts it, reloads udev, and
+applies it to a connected keyboard; unplug and replug the keyboard if Chromium
+still cannot see it. `bash doctor/udev-rules.sh` checks that the installed copy
+matches. The layout link and a copy of Keymapp are kept in `~/Backups/Keyboard/`,
+not here. Nothing in this repository ever flashes the keyboard.
 
 ## Personal behavior
 
