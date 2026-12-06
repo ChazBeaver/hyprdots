@@ -30,6 +30,9 @@
           "id": "omarchy.tray"
         },
         {
+          "id": "omarchy.camera"
+        },
+        {
           "id": "omarchy.keyboard-layout"
         },
         {
@@ -46,6 +49,9 @@
         },
         {
           "id": "omarchy.bluetooth"
+        },
+        {
+          "id": "omarchy.mv7plus"
         },
         {
           "id": "omarchy.network"
@@ -97,5 +103,8 @@
       "id": "chaz.lock"
     }
   ],
-  "version": 1
+  "version": 1,
+  "dock": {
+    "visibility": "off"
+  }
 }
