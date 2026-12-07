@@ -21,6 +21,13 @@ state. A missing managed component remains desired until that declaration change
 **Drift**: A difference between declared desired state and observed installed
 state. A missing component alone does not establish an intentional removal.
 
+## Fonts
+
+**Monospace font preference**: The single font family Hyprdots declares for
+everything that asks for "monospace" on Linux: the Omarchy shell, terminals,
+and fontconfig consumers. Proportional interface and website fonts are not
+part of it.
+
 ## Themes
 
 **Theme slug**: The stable name identifying a theme across installation and
