@@ -65,8 +65,9 @@ Each check can be run from the repo root:
 | Example | Purpose |
 | --- | --- |
 | `./doctor.sh` | Run all checks; success ends with `All checks passed.` |
+| `bash doctor/font.sh` | Check that the declared monospace font is installed and selected, including Ghostty's family. |
 | `bash doctor/hyprland.sh` | Inspect live Hyprland configuration errors. |
-| `bash doctor/packages.sh` | Check personal packages and ownership overlap. |
+| `bash doctor/packages.sh` | Check required and personal packages and ownership overlap. |
 | `bash doctor/plugin-readiness.sh` | Check enabled plugin runtime requirements. |
 | `bash doctor/plugins.sh` | Validate pins, plugin manifests, bar configuration, and baselines. |
 | `bash doctor/symlinks.sh` | Validate manifest-owned links and retired paths; names real files or foreign links that sync refuses to replace. |
@@ -88,7 +89,8 @@ The runner discovers `tests/*.sh`, runs each script separately, continues
 after failures, and returns nonzero if any suite fails. The suites cover
 root sync with a blocked path, the symlink doctor, theme reconciliation and
 activation, the theme CLI and removal integration, plugin package
-requirements, stock-theme retirement, device rules, and weather behavior. They use
+requirements, required and optional packages, font convergence, stock-theme
+retirement, device rules, and weather behavior. They use
 temporary fixtures and no network. To investigate one area, run that script
 directly, for example `bash tests/themes-cli.sh`.
 Files under `lib/` are sourced internal helpers, not standalone commands.
@@ -176,8 +178,10 @@ bash doctor/packages.sh
 ```
 
 These two files are the optional `apps` group. On a machine installed with
-the `core` profile the installer reports that the group is not selected and
-installs nothing, and `doctor/packages.sh` skips the installed-package check.
+the `core` profile the installer skips them and `doctor/packages.sh` skips
+their installed-package check. `packages/linux/required.txt` is not a group:
+every profile installs any of its packages that are missing, and the doctor
+always checks them.
 Cross-platform command-line tools belong in appdots' `packages/groups.txt`.
 
 `bash packages/linux/core.sh` is a compatibility wrapper for the same

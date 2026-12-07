@@ -1,0 +1,4 @@
+# Packages the always-installed desktop needs, on every profile (core and
+# full). Keep this list short; personal applications belong to the optional
+# apps group in pacman.txt and aur.txt. Repository packages only.
+ttf-firacode-nerd

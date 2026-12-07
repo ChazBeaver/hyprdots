@@ -20,7 +20,9 @@ what an agent must do differently here.
   `scripts/install-udev-rules.sh` during `./install.sh`; never write to
   `/etc/udev/rules.d/` another way, and never flash a device as a test.
 - Personal desktop packages go in `packages/linux/pacman.txt` or `aur.txt`,
-  one name per line; together they are the `apps` group. Cross-platform
+  one name per line; together they are the `apps` group. Only packages the
+  always-installed desktop needs go in `packages/linux/required.txt`, which
+  every profile installs (today the FiraCode font, per ADR-0002). Cross-platform
   command-line tools, including DevOps tools such as Terraform and the GitHub
   CLI, belong to appdots' groups, never here: one repository owns each
   program, and `doctor/packages.sh` fails on overlap.
@@ -71,6 +73,13 @@ with that decision before implementing a different layout.
 - Hand-made themes are persisted only through `./themes.sh draft`, which moves
   them into the personal drafts repository. Stock themes are never pinned.
 - Full procedure: `.agents/skills/hyprdots-themes/SKILL.md`.
+
+## Font
+
+`config/font.txt` declares the Linux monospace family; sync applies it with
+`omarchy font set` only on drift. Read
+[ADR-0002](docs/adr/0002-linux-monospace-font.md) before changing font
+ownership or scope; macOS fonts stay with appdots.
 
 ## Plugins
 

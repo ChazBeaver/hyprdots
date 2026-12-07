@@ -200,6 +200,19 @@ Existing unmanaged directories at a newly locked theme path are moved into a
 timestamped `~/.local/state/hyprdots/backups/.../themes/` directory before the
 managed link is created.
 
+## Monospace font
+
+`config/font.txt` names the monospace family for the whole desktop (FiraCode
+Nerd Font). Its package, `ttf-firacode-nerd`, is in
+`packages/linux/required.txt`, which every profile installs. `./sync.sh`
+compares `omarchy font current` with the declaration and runs
+`omarchy font set` only when they differ, so a font chosen from Omarchy's menu
+is reverted at the next sync. The setter writes through the Ghostty symlink
+into appdots; sync fails if that leaves the tracked file changed.
+`doctor/font.sh` checks the package, fontconfig, and Ghostty. Scope is
+monospace only, Linux only; appdots installs the font on macOS
+([ADR-0002](docs/adr/0002-linux-monospace-font.md)).
+
 ## Personal packages
 
 Personal packages are the optional `apps` group. The `full` profile (the

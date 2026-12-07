@@ -41,8 +41,15 @@ printf 'README.md\t.config/demo/blocked\nMANUAL.md\t.config/demo/linked\n' > "$f
 mkdir -p "$test_home/.config/demo"
 printf 'owned by something else\n' > "$test_home/.config/demo/blocked"
 
+# Font convergence is covered by tests/font.sh; here it must already match,
+# so the stubs keep root sync away from the real fontconfig and setter.
+mkdir -p "$fixture_dir/bin"
+printf '%s\n' '#!/usr/bin/env bash' '[[ "$1 $2" == "font current" ]] || exit 99' 'echo "FiraCode Nerd Font"' > "$fixture_dir/bin/omarchy"
+printf '%s\n' '#!/usr/bin/env bash' 'echo "FiraCode Nerd Font"' > "$fixture_dir/bin/fc-list"
+chmod +x "$fixture_dir"/bin/*
+
 run_sync() {
-  HOME="$test_home" HYPRDOTS_OFFLINE=1 \
+  PATH="$fixture_dir/bin:$PATH" HOME="$test_home" HYPRDOTS_OFFLINE=1 \
     LINKS_MANIFEST="$fixture_dir/links.tsv" RETIRED_LINKS="$fixture_dir/retired-links.txt" \
     THEMES_LOCK="$fixture_dir/themes.lock.tsv" PLUGINS_LOCK="$fixture_dir/plugins.lock.tsv" \
     bash "$REPO_DIR/sync.sh" > "$fixture_dir/out" 2>&1

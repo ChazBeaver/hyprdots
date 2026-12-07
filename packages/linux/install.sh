@@ -12,15 +12,24 @@ read_manifest() {
 source "$SCRIPT_DIR/../../lib/selection.sh"
 apps_status=0
 hypr_selection_has_group apps || apps_status=$?
-if (( apps_status == 1 )); then
-  printf '%s\n' 'The apps group is not selected on this machine; no personal packages to install.'
-  exit 0
-elif (( apps_status != 0 )); then
-  exit 2
-fi
+(( apps_status < 2 )) || exit 2
 
-mapfile -t pacman_packages < <(read_manifest "$SCRIPT_DIR/pacman.txt")
-mapfile -t aur_packages < <(read_manifest "$SCRIPT_DIR/aur.txt")
+# Required packages belong to the always-installed desktop (required.txt), so
+# every profile installs them; only missing ones join the transaction.
+pacman_packages=()
+while IFS= read -r package; do
+  [[ -n "$package" ]] || continue
+  pacman -Q "$package" >/dev/null 2>&1 || pacman_packages+=("$package")
+done < <(read_manifest "$SCRIPT_DIR/required.txt")
+aur_packages=()
+if (( apps_status == 0 )); then
+  mapfile -t apps_pacman < <(read_manifest "$SCRIPT_DIR/pacman.txt")
+  mapfile -t aur_packages < <(read_manifest "$SCRIPT_DIR/aur.txt")
+  pacman_packages+=(${apps_pacman[@]+"${apps_pacman[@]}"})
+elif (( ${#pacman_packages[@]} == 0 )); then
+  printf '%s\n' 'The apps group is not selected and required packages are present; nothing to install.'
+  exit 0
+fi
 
 case "${1:-}" in
   --check) check_only=true ;;

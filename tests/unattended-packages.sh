@@ -18,7 +18,9 @@ cat > "$fixture/bin/pacman" <<'STUB'
 #!/usr/bin/env bash
 case "$1" in
   -Qu) printf '%s' "${PENDING_UPDATES:-}"; exit "${QUERY_EXIT:-0}" ;;
-  -Qo|-Q) exit 0 ;;
+  -Qo) exit 0 ;;
+  # Missing until a pacman transaction in the trace has installed it.
+  -Q) [[ " ${MISSING_PACKAGES:-} " != *" $2 "* ]] || grep -q "pacman -S .* $2\( \|$\)" "$INSTALL_TEST_LOG" ;;
   *) exit 99 ;;
 esac
 STUB
@@ -87,10 +89,15 @@ run_package 0
 grep -q '^sudo -n pacman -S --needed --noconfirm -- ' "$INSTALL_TEST_LOG" || fail 'missing noninteractive package transaction'
 ! grep -Eq -- '(-Sy|omarchy update)' "$INSTALL_TEST_LOG" || fail 'unattended package additions updated databases'
 PACKAGE_EXIT=42 run_package 42
-# The core profile leaves the optional apps group out entirely.
+# The core profile leaves the optional apps group out entirely, but still
+# installs a missing required desktop package (required.txt), alone.
 printf 'profile=core\nwith=\nwithout=\n' > "$fixture/selection"
 run_package 0
-[[ ! -s "$INSTALL_TEST_LOG" ]] || fail 'core profile still ran a package command'
+[[ ! -s "$INSTALL_TEST_LOG" ]] || fail 'core profile ran a package command with required packages present'
+MISSING_PACKAGES=ttf-firacode-nerd run_package 0
+grep -qx 'sudo -n pacman -S --needed --noconfirm -- ttf-firacode-nerd' "$INSTALL_TEST_LOG" ||
+  fail 'core profile did not install only the missing required package'
+DENY_SUDO=1 MISSING_PACKAGES=ttf-firacode-nerd run_package 4 --check
 printf 'profile=core\nwith=apps\nwithout=\n' > "$fixture/selection"
 run_package 0
 grep -q '^sudo -n pacman -S --needed --noconfirm -- ' "$INSTALL_TEST_LOG" || fail 'apps add-on did not install on the core profile'
@@ -98,8 +105,12 @@ printf 'profile=full\nwith=\nwithout=apps\n' > "$fixture/selection"
 run_package 0
 [[ ! -s "$INSTALL_TEST_LOG" ]] || fail '--without apps still ran a package command'
 rm -f "$fixture/selection"
+MISSING_PACKAGES=ttf-firacode-nerd run_package 0
+grep -q '^sudo -n pacman -S --needed --noconfirm -- ttf-firacode-nerd signal-desktop' "$INSTALL_TEST_LOG" ||
+  fail 'full profile did not combine required and apps packages'
+rm -f "$fixture/selection"
 # Shipped lists: full includes apps, core does not, and DevOps tools moved to appdots.
 source "$repo/lib/selection.sh"
 [[ "$(hypr_profile_groups full)" == apps && -z "$(hypr_profile_groups core)" ]] || fail 'unexpected shipped profiles'
 ! grep -Eq '^(terraform|github-cli)$' "$repo/packages/linux/pacman.txt" || fail 'DevOps tools are still declared by hyprdots'
-printf '%s\n' 'PASS: unattended package readiness, authorization, transaction, failure propagation, and the optional apps group'
+printf '%s\n' 'PASS: unattended package readiness, authorization, transaction, failure propagation, required packages, and the optional apps group'

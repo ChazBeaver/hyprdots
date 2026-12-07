@@ -1,0 +1,4 @@
+# The monospace font family for the Omarchy desktop (ADR-0002).
+# One family name, exactly as `fc-list : family` prints it. Sync applies it
+# through `omarchy font set`; its package is in packages/linux/required.txt.
+FiraCode Nerd Font

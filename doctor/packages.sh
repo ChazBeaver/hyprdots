@@ -12,17 +12,26 @@ read_manifest() {
   awk '{ sub(/#.*/, ""); gsub(/^[[:space:]]+|[[:space:]]+$/, ""); if (length) print }' "$1"
 }
 
-mapfile -t declared < <(
+mapfile -t required < <(read_manifest "$REPO_DIR/packages/linux/required.txt")
+mapfile -t apps < <(
   read_manifest "$REPO_DIR/packages/linux/pacman.txt"
   read_manifest "$REPO_DIR/packages/linux/aur.txt"
 )
+# Ownership checks cover every package Hyprdots declares.
+declared=(${required[@]+"${required[@]}"} ${apps[@]+"${apps[@]}"})
 
 drift=0
+for package in ${required[@]+"${required[@]}"}; do
+  if ! pacman -Q "$package" >/dev/null 2>&1; then
+    log_err "Missing required desktop package: $package (run ./install.sh)"
+    drift=1
+  fi
+done
 apps_status=0
 hypr_selection_has_group apps || apps_status=$?
 (( apps_status < 2 )) || exit 1
 if (( apps_status == 0 )); then
-  for package in ${declared[@]+"${declared[@]}"}; do
+  for package in ${apps[@]+"${apps[@]}"}; do
     if ! pacman -Q "$package" >/dev/null 2>&1; then
       log_err "Missing declared package: $package"
       drift=1

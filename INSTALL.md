@@ -10,7 +10,8 @@ bootstrap script any more.
 ## Profiles
 
 The desktop layer (Hyprland config, pinned themes and plugins, and plugin
-dependencies) always installs as a whole. The personal packages in
+dependencies, plus the packages it needs in `packages/linux/required.txt`)
+always installs as a whole. The personal packages in
 `packages/linux/pacman.txt` and `aur.txt` form the one optional group, `apps`.
 
 | Profile | Installs |
@@ -68,7 +69,9 @@ editable theme-vault clone is a separate operation. Setupdots owns the first
 theme choice and other initial preferences; this installer does not introduce
 a static default theme. Device rules for flashing the ZSA Voyager are installed
 from `config/udev/` with `sudo -n` in this mode; preflight checks that
-authorization. Planned font convergence is separate follow-up work.
+authorization. The monospace font package from `packages/linux/required.txt`
+is installed on every profile, and sync selects the family in
+`config/font.txt` ([ADR-0002](docs/adr/0002-linux-monospace-font.md)).
 
 ## Calling contract
 

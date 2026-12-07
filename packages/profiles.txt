@@ -1,5 +1,6 @@
 # Hyprdots profiles. Each line: profile = group group ...
-# The desktop itself (Hyprland config, themes, plugins) always installs.
+# The desktop itself (Hyprland config, themes, plugins, and the packages in
+# packages/linux/required.txt) always installs.
 # The only optional group is "apps": the personal packages in
 # packages/linux/pacman.txt and packages/linux/aur.txt.
 # With no --profile and no earlier install, "full" is used.

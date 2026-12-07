@@ -57,7 +57,7 @@ while IFS= read -r plugin_id; do
 done < <(jq -r '.plugins | keys[]' "$PLUGIN_REQUIREMENTS")
 
 plugin_packages="$(jq -r '.plugins[].packages[]?.name' "$PLUGIN_REQUIREMENTS" | sort -u)"
-declared_packages="$({ sed 's/#.*//' "$REPO_DIR/packages/linux/pacman.txt"; sed 's/#.*//' "$REPO_DIR/packages/linux/aur.txt"; } | awk 'NF' | sort -u)"
+declared_packages="$({ sed 's/#.*//' "$REPO_DIR/packages/linux/required.txt"; sed 's/#.*//' "$REPO_DIR/packages/linux/pacman.txt"; sed 's/#.*//' "$REPO_DIR/packages/linux/aur.txt"; } | awk 'NF' | sort -u)"
 duplicates="$(comm -12 <(printf '%s\n' "$plugin_packages") <(printf '%s\n' "$declared_packages"))"
 if [[ -n "$duplicates" ]]; then
   log_err "Plugin-specific packages duplicated in personal package manifests:"

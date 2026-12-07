@@ -15,6 +15,7 @@ source "$REPO_DIR/lib/manifest.sh"
 source "$REPO_DIR/lib/link.sh"
 source "$REPO_DIR/lib/plugins.sh"
 source "$REPO_DIR/lib/themes.sh"
+source "$REPO_DIR/lib/font.sh"
 
 assert_linux
 ensure_hyprdots_env "$REPO_DIR"
@@ -25,7 +26,7 @@ if [[ ! -d /usr/share/omarchy || ! -f /usr/share/omarchy/default/hypr/bootstrap.
   exit 1
 fi
 
-# Links, themes, and plugins converge independently: one refused path or
+# Links, themes, plugins, and the font converge independently: one refused path or
 # unreachable pin is reported at the end instead of hiding the other steps.
 failed_steps=()
 
@@ -43,6 +44,9 @@ sync_locked_themes || failed_steps+=("themes")
 
 log_step "Reconciling pinned community plugins"
 reconcile_locked_plugins || failed_steps+=("plugins")
+
+log_step "Converging monospace font"
+sync_font || failed_steps+=("font")
 
 if [[ "${HYPRDOTS_OFFLINE:-0}" == "1" ]]; then
   log_info "Offline mode: service reloads skipped"

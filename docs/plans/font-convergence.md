@@ -127,11 +127,15 @@ Alacritty `style`-key removal.
 
 | Criterion | Verdict | Evidence |
 | --- | --- | --- |
-| C1 | NOT VERIFIED | |
-| C2 | NOT VERIFIED | Interim only: on 2026-12-06 `omarchy font set` was run by hand on the rebuilt machine; `omarchy font current` and `fc-match monospace` then reported FiraCode. |
-| C3 | NOT VERIFIED | |
-| C4 | NOT VERIFIED | |
-| C5 | NOT VERIFIED | Interim only: appdots `git status --short` was clean after the manual setter run. |
-| C6 | NOT VERIFIED | |
-| C7 | NOT VERIFIED | |
-| C8 | NOT VERIFIED | |
+| C1 | NOT VERIFIED | Fixture only: `tests/unattended-packages.sh` covers core installing only a missing required package, full combining it with apps, and `--check` refusing without sudo authorization. No fresh-VM install yet. |
+| C2 | PASS (fixture + this machine) | `tests/font.sh`: drift triggers exactly one headless setter call and converges. Live 2026-12-06: `./sync.sh` reported "Monospace font is FiraCode Nerd Font"; `doctor/font.sh` passed. |
+| C3 | PASS | `tests/font.sh`: no setter call and unchanged Ghostty mtime when converged. Live `./sync.sh` made no setter call. |
+| C4 | PASS (fixture) | `tests/font.sh`: missing family fails the step naming `./install.sh`, setter not called; `tests/sync.sh` still passes with the step added. |
+| C5 | PASS (fixture) | `tests/font.sh`: symlinked checkout stays clean after repair of a menu change; a setter that dirties it fails and names the file (mutation-checked). |
+| C6 | PASS | `tests/font.sh`: invalid/missing `font.txt`, missing package, fontconfig and Ghostty drift each fail the doctor. Live `./doctor.sh`: All checks passed. |
+| C7 | PASS (simulated) | Appdots `requirement_rows workstation` with `uname -s` stubbed to Darwin returns `cask:font-fira-code-nerd-font`; `tests/groups.sh` asserts the macOS row and fails against the old `all` row. Shared Ghostty config untouched. No real macOS build run. |
+| C8 | PASS | Linux `appdots/install.sh --list` has no FiraCode entry; hyprdots `doctor/packages.sh` passes; appdots doctor filters hyprdots' `required.txt` (fixture in appdots `tests/packages.sh`). |
+
+Test runs 2026-12-06: Hyprdots `./test.sh` 14/14, Appdots `./test.sh` 16/16;
+both doctors pass (Hyprdots also warns about three pre-existing plugin
+baselines at Omarchy 4.5.0-3, unrelated).
