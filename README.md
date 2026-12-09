@@ -232,6 +232,22 @@ into appdots; sync fails if that leaves the tracked file changed.
 monospace only, Linux only; appdots installs the font on macOS
 ([ADR-0002](docs/adr/0002-linux-monospace-font.md)).
 
+## Omarchy shell settings
+
+Omarchy owns `~/.config/omarchy/shell.json` and rewrites it when a setting
+changes from its menu or the `omarchy` CLI, so hyprdots does not link it.
+`active/omarchy/.config/omarchy/shell.json` holds the settings you want kept:
+bar layout, dock, idle, and plugin settings. `./sync.sh` writes each of them
+into Omarchy's file and leaves every other key alone; arrays such as a bar
+section are replaced whole. `doctor/shell-settings.sh` lists any setting that
+differs on screen.
+
+After changing a kept setting from the menu, run `./sync.sh --keep-shell` to
+copy the on-screen values into hyprdots, review `git diff`, and commit. Run
+`./sync.sh` instead to put the hyprdots values back. To keep a new setting,
+add its key to the hyprdots copy first
+([ADR-0003](docs/adr/0003-omarchy-shell-settings.md)).
+
 ## Personal packages
 
 Personal packages are the optional `apps` group. The `full` profile (the
@@ -301,7 +317,8 @@ Plugins have three ownership tiers:
    are neither removed nor reproduced by this repository.
 
 The lockfile owns installation; `active/omarchy/.config/omarchy/shell.json`
-independently owns enabled state, bar placement, and plugin settings. This
+independently owns enabled state, bar placement, and plugin settings, which
+sync merges into Omarchy's own file (see [Omarchy shell settings](#omarchy-shell-settings)). This
 avoids duplicating activation state. Doctor requires every configured
 third-party plugin to be present in the lockfile and, when the shell is
 running, confirms that installed plugins match the enabled state in

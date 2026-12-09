@@ -16,6 +16,18 @@ source "$REPO_DIR/lib/link.sh"
 source "$REPO_DIR/lib/plugins.sh"
 source "$REPO_DIR/lib/themes.sh"
 source "$REPO_DIR/lib/font.sh"
+source "$REPO_DIR/lib/shell-settings.sh"
+
+case "${1:-}" in
+  "") ;;
+  --keep-shell)
+    # Copy Omarchy shell settings changed from the menu back into hyprdots.
+    [[ $# -eq 1 ]] || { log_err "Usage: ./sync.sh [--keep-shell]"; exit 64; }
+    keep_shell_settings
+    exit
+    ;;
+  *) log_err "Usage: ./sync.sh [--keep-shell]"; exit 64 ;;
+esac
 
 assert_linux
 ensure_hyprdots_env "$REPO_DIR"
@@ -38,6 +50,9 @@ if (( manifest_status == 2 )); then
   exit 1
 fi
 (( manifest_status == 0 )) || failed_steps+=("owned configuration")
+
+log_step "Applying Omarchy shell settings"
+sync_shell_settings || failed_steps+=("shell settings")
 
 log_step "Reconciling pinned Omarchy themes"
 sync_locked_themes || failed_steps+=("themes")

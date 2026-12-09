@@ -70,6 +70,7 @@ Each check can be run from the repo root:
 | `bash doctor/packages.sh` | Check required and personal packages and ownership overlap. |
 | `bash doctor/plugin-readiness.sh` | Check enabled plugin runtime requirements. |
 | `bash doctor/plugins.sh` | Validate pins, plugin manifests, bar configuration, and baselines. |
+| `bash doctor/shell-settings.sh` | Check that Omarchy's `shell.json` holds every setting the hyprdots copy declares; names `./sync.sh` or `./sync.sh --keep-shell` as the fix. |
 | `bash doctor/symlinks.sh` | Validate manifest-owned links and retired paths; names real files or foreign links that sync refuses to replace. |
 | `bash doctor/themes.sh` | Check theme pins, sources, links, active-theme freshness, and previews. |
 | `bash doctor/udev-rules.sh` | Check that each device rule in `config/udev/` is installed in `/etc/udev/rules.d/` exactly as shipped and passes `udevadm verify`. |
@@ -135,7 +136,8 @@ hyprctl configerrors         # expected: no error text
 ./doctor.sh
 ```
 
-For bar, idle, or plugin settings:
+For bar, idle, dock, or plugin settings, either edit the hyprdots copy and
+apply it:
 
 ```bash
 nvim active/omarchy/.config/omarchy/shell.json
@@ -143,6 +145,17 @@ jq empty active/omarchy/.config/omarchy/shell.json
 ./sync.sh
 ./doctor.sh
 ```
+
+or change them from Omarchy's menu, then keep the on-screen values:
+
+```bash
+./sync.sh --keep-shell
+git diff -- active/omarchy/.config/omarchy/shell.json
+./doctor.sh
+```
+
+`--keep-shell` copies only settings the hyprdots copy already declares; add a
+new key to the copy first to start keeping it.
 
 Add new owned paths to `config/links.tsv`, then backup/sync/check. Never edit
 packaged files under `/usr/share/omarchy/`. `hypr-opacity-cycle` (or
@@ -365,13 +378,16 @@ example, the optional calendar:
 ```bash
 omarchy plugin enable tmn73.calendar --section right
 bash scripts/setup-plugins.sh --no
+./sync.sh --keep-shell
 git diff -- active/omarchy/.config/omarchy/shell.json
 ./doctor.sh
 ```
 
-The shell writes enabled state/settings to its config. Check the repo diff
-and keep only intentional non-secret settings. To disable it again, run
-`omarchy plugin disable tmn73.calendar`, inspect the diff, and run doctor.
+The shell writes enabled state/settings to Omarchy's own config;
+`--keep-shell` copies them into the repo. Check the repo diff and keep only
+intentional non-secret settings. To disable it again, run
+`omarchy plugin disable tmn73.calendar` and `./sync.sh --keep-shell`, inspect
+the diff, and run doctor.
 Disabling does not remove its installation pin.
 
 For a deliberate upgrade, fetch without moving the installed checkout:

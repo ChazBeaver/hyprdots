@@ -87,6 +87,10 @@ ownership or scope; macOS fonts stay with appdots.
   `active/omarchy/.config/omarchy/shell.json` owns enabled state and bar
   placement. Change both when adding a plugin, and record package needs in
   `config/plugin-requirements.json`.
+- That `shell.json` is merged into Omarchy's live file, never linked; Omarchy
+  replaces the live file on every menu change. Do not add it back to
+  `config/links.tsv`. Read [ADR-0003](docs/adr/0003-omarchy-shell-settings.md)
+  before changing how shell settings are applied.
 - Personal `chaz.*` plugins are edited in place under `active/omarchy/`.
 - After an Omarchy update, or when doctor reports a stale plugin baseline,
   follow `.agents/skills/hyprdots-plugins/SKILL.md`.
