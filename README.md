@@ -137,6 +137,25 @@ After publishing both the vault change and its Hyprdots pin, other machines
 need only pull Hyprdots and run sync. The vault owns theme content; Hyprdots
 owns installation, so the vault has no separate sync command.
 
+### Theme workflow
+
+1. **Make and test.** Build the theme in `~/.config/omarchy/themes/<slug>/`:
+   `colors.toml`, `backgrounds/`, and `preview.png` when every wallpaper is a
+   video. Wallpapers show in filename order, so prefix them `1-`, `2-`, and so
+   on. Apply with `omarchy theme set <slug>`, and re-run it after each edit.
+2. **Save.** `./themes.sh draft <slug>` commits and pushes the theme to the
+   vault, pins it, and replaces the local folder with a link. It keeps the
+   theme's `preview.png`, `README.md`, `WALLPAPERS.md`, and `UPSTREAM.md`.
+3. **Change a saved theme.** Edit it in the vault, commit and push there, then
+   run `./themes.sh update <slug>` and `./themes.sh sync`.
+4. **Remove.** For a community or unsaved theme, `./themes.sh remove <slug>`.
+   For a vault theme, delete it in the vault with `git rm`, commit and push,
+   remove its link in `~/.config/omarchy/themes/`, then run
+   `./themes.sh unpin --removed <slug>` and `./themes.sh update <any vault slug>`.
+5. **Check and commit.** `./themes.sh status` lists anything not yet saved.
+   Run `./test.sh` and `./doctor.sh`, then commit and push
+   `config/themes.lock.tsv`.
+
 Installing a theme pins it automatically: sync links
 `bin/linux/hyprdots-theme-hook.sh` into Omarchy's `theme-set.d` hook
 directory, and the hook pins any unmanaged git clone the moment Omarchy

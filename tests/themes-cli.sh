@@ -82,6 +82,8 @@ HOME="$HOME" THEMES_LOCK="$THEMES_LOCK" REPO_DIR="$REPO_DIR" bash -c '
 
 # pin refuses hand-made themes; draft publishes and pins them.
 make_theme "$themes/mine"
+printf 'preview\n' > "$themes/mine/preview.png"
+printf '# Mine\n\nHand-written notes.\n' > "$themes/mine/README.md"
 "$REPO_DIR/themes.sh" pin mine >/dev/null 2>&1 && fail "pin accepted a hand-made theme"
 "$REPO_DIR/themes.sh" draft mine >/dev/null || fail "draft failed"
 d2="$(git -C "$drafts_bare" rev-parse HEAD)"
@@ -90,6 +92,8 @@ grep -qx "mine	personal-drafts	git@github.com:example/drafts.git	$d2	themes/mine
 grep -q "existing	personal-drafts	git@github.com:example/drafts.git	$d2	" "$THEMES_LOCK" || fail "draft did not move sibling pins"
 [[ -L "$themes/mine" && "$(readlink -f "$themes/mine")" == "$sources/personal-drafts/themes/mine" ]] || fail "draft did not link the theme"
 [[ -f "$sources/personal-drafts/themes/mine/WALLPAPERS.md" ]] || fail "draft did not scaffold docs"
+git -C "$drafts_bare" cat-file -e HEAD:themes/mine/preview.png || fail "draft dropped the picker preview"
+git -C "$drafts_bare" show HEAD:themes/mine/README.md | grep -q 'Hand-written notes' || fail "draft replaced the theme's own README"
 git -C "$drafts_bare" cat-file -e HEAD:themes/mine/backgrounds/bg.png || fail "draft did not persist its wallpaper upstream"
 grep -Eiq 'remain private|Do not include them in a public|Private; rights unverified' "$sources/personal-drafts/themes/mine/WALLPAPERS.md" && fail "draft regenerated a private-only wallpaper rule"
 git -C "$HYPRDOTS_THEME_DRAFTS_DIR" show HEAD:README.md | grep -q 'themes/mine' || fail "draft did not list the theme in README"

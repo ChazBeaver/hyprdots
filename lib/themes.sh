@@ -743,12 +743,13 @@ theme_draft_scaffold_docs() {
   title="$(theme_title_from_slug "$slug")"
   blurb="$(sed -n '1{/^#/{s/^#[[:space:]]*//;p}}' "$source/colors.toml")"
   [[ -n "$blurb" ]] || blurb="Personal Omarchy theme."
-  {
+  # Docs the theme already carries are kept; only missing ones are scaffolded.
+  [[ -f "$dest/README.md" ]] || {
     printf '# %s\n\n%s\n\n' "$title" "$blurb"
     printf 'The palette in `colors.toml` is the source of truth. Omarchy generates matching\n'
     printf 'Quickshell, terminal, Neovim, and application themes when it is selected.\n'
   } > "$dest/README.md"
-  {
+  [[ -f "$dest/WALLPAPERS.md" ]] || {
     printf '# Wallpaper provenance\n\n'
     printf 'These wallpaper files are versioned with the theme under the\n'
     printf '[vault persistence policy](../../README.md#wallpaper-persistence).\n'
@@ -795,6 +796,11 @@ theme_draft() {
     [[ -f "$file" ]] && cp -- "$file" "$dest/backgrounds/"
   done
   chmod 644 "$dest/backgrounds"/*
+  # The picker needs preview.png when every wallpaper is a video, and the docs
+  # carry wallpaper provenance, so keep whichever of them the theme has.
+  for file in preview.png README.md WALLPAPERS.md UPSTREAM.md; do
+    [[ ! -f "$path/$file" ]] || cp -- "$path/$file" "$dest/$file"
+  done
   theme_draft_scaffold_docs "$slug" "$path" "$dest"
   if [[ -f "$clone_dir/README.md" ]] && grep -q '^- `themes/' "$clone_dir/README.md"; then
     awk -v line="- \`themes/$slug\` — $(theme_title_from_slug "$slug")." '
