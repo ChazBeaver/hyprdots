@@ -53,17 +53,16 @@ o.bind("SUPER + ALT + CTRL + comma", "Move grouped window left", hl.dsp.group.mo
 hl.unbind("SUPER + ALT + CTRL + PERIOD")
 o.bind("SUPER + ALT + CTRL + PERIOD", "Move grouped window right", hl.dsp.group.move_window({ forward = true }))
 
--- Notification controls use omarchy-shell instead of the retired Mako daemon.
-hl.unbind("SUPER + SHIFT + ALT + M")
-o.bind("SUPER + SHIFT + ALT + M", "Dismiss all notifications", "omarchy-shell notifications dismissAll")
-hl.unbind("SUPER + SHIFT + ALT + N")
-o.bind("SUPER + SHIFT + ALT + N", "Show last notification", "omarchy-shell notifications invokeLast")
+-- Notification controls: Omarchy's comma modifier ladder, moved to apostrophe
+-- because comma chords stay personal navigation.
 hl.unbind("SUPER + CTRL + comma")
-hl.unbind("SUPER + SHIFT + ALT + PERIOD")
-o.bind_toggle("SUPER + SHIFT + ALT + PERIOD", "Toggle silencing notifications", "notification-silencing")
--- Omarchy 4.5.0 puts these on comma chords, which stay personal navigation.
-o.bind("SUPER + SHIFT + ALT + D", "Dismiss last notification", { ipc = "notifications.dismissOne" })
-o.bind("SUPER + SHIFT + ALT + K", "Control notifications with the keyboard", { ipc = "notifications.keyboard" })
+hl.unbind("SUPER + SHIFT + ALT + comma")
+o.bind("SUPER + apostrophe", "Dismiss, invoke, or focus last notification", { ipc = "notifications.act" })
+o.bind("SUPER + SHIFT + apostrophe", "Dismiss all notifications", { ipc = "notifications.dismissAll" })
+o.bind("SUPER + CTRL + apostrophe", "Control notifications with the keyboard", { ipc = "notifications.keyboard" })
+o.bind("SUPER + ALT + apostrophe", "Dismiss last notification", { ipc = "notifications.dismissOne" })
+o.bind("SUPER + SHIFT + ALT + apostrophe", "Open notification history", { ipc = "notifications.showHistory" })
+o.bind_toggle("SUPER + CTRL + ALT + apostrophe", "Toggle silencing notifications", "notification-silencing")
 
 -- Applications and web apps.
 hl.unbind("SUPER + ALT + SEMICOLON")
@@ -72,7 +71,6 @@ o.bind("SUPER + ALT + SEMICOLON", "Passwords", { launch = "keepassxc" })
 hl.unbind("SUPER + ALT + L")
 o.bind("SUPER + ALT + L", "LocalSend", { launch = "localsend" })
 o.bind("SUPER + SHIFT + L", "Cycle workspace layout back", "omarchy-hyprland-workspace-layout-toggle back")
--- Music TUI moves here because SUPER + SHIFT + ALT + M dismisses all notifications.
 o.bind("SUPER + ALT + M", "Music TUI", { tui = "cliamp", focus = true })
 o.bind("SUPER + ALT + A", "Claude", { webapp = "https://claude.ai/new" })
 
