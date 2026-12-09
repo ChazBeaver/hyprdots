@@ -13,6 +13,11 @@ QtObject {
   property string requestTag: ""
   signal finished(string tag, string body, string error)
 
+  // Open-Meteo's API can answer curl's default User-Agent with 403 Forbidden.
+  // Identify the caller the way Omarchy's own weather panel does (Omarchy
+  // 4.6.0, #19133); other hosts keep curl's default.
+  readonly property string openMeteoUserAgent: "omarchy-shell (+https://github.com/omacom/omarchy)"
+
   function get(url, tag, seconds) {
     if (busy) return false
     busy = true
@@ -21,8 +26,11 @@ QtObject {
     status = -1
     output = ""
     requestTag = tag
-    process.command = ["curl", "--disable", "--fail", "--silent", "--show-error",
-      "--proto", "=https", "--max-time", String(seconds), "--max-filesize", "1048576", url]
+    var command = ["curl", "--disable", "--fail", "--silent", "--show-error",
+      "--proto", "=https", "--max-time", String(seconds), "--max-filesize", "1048576"]
+    if (/^https:\/\/[a-z-]+\.open-meteo\.com\//.test(url)) command.push("-A", openMeteoUserAgent)
+    command.push(url)
+    process.command = command
     watchdog.interval = (seconds + 2) * 1000
     watchdog.start()
     process.running = true

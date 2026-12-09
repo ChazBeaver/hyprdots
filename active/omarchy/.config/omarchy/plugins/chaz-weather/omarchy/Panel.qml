@@ -1,6 +1,7 @@
 pragma ComponentBehavior: Bound
 import QtQuick
 import Quickshell.Io
+import Quickshell.Networking
 import qs.Commons
 import qs.Commons as Commons
 import qs.Ui
@@ -407,7 +408,15 @@ Panel {
     return lerpColor(coldColor, heatColor, Math.max(0, Math.min(1, t)))
   }
 
+  // Refetch the moment NetworkManager reports full connectivity, so a slow
+  // Wi-Fi join at boot or wake does not leave the bar empty until the next
+  // scheduled refresh (Omarchy 4.6.0, #18083). Restarting the timer fetches at
+  // once and counts the next scheduled refresh from there.
+  readonly property bool online: Networking.connectivity === NetworkConnectivity.Full
+  onOnlineChanged: if (online) refreshTimer.restart()
+
   Timer {
+    id: refreshTimer
     interval: root.refreshMinutes * 60 * 1000
     running: true
     repeat: true

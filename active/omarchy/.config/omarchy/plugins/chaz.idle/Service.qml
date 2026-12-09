@@ -29,7 +29,29 @@ Item {
     ? Math.max(lockTimeoutSeconds, configuredSuspendSeconds) : configuredSuspendSeconds
   readonly property int firstIdleTimeoutSeconds: lockEnabled ? lockTimeoutSeconds : suspendTimeoutSeconds
   readonly property int suspendDelaySeconds: suspendEnabled ? suspendTimeoutSeconds - firstIdleTimeoutSeconds : 0
-  readonly property bool idleEnabled: stayAwakeStateLoaded && !stayAwake
+  readonly property bool idleEnabled: stayAwakeStateLoaded && !stayAwake && !appInhibited
+
+  // A retimed IdleMonitor can reuse its notification's address and never
+  // rebind isIdle; pulsing it off sends the pointer through null. While idle
+  // that pulse would read as the user coming back, so retiming waits until
+  // they have (Omarchy 4.6.0, #9570).
+  function retimeIdleMonitor() {
+    var timeout = Math.max(1, root.firstIdleTimeoutSeconds)
+    if (idleMonitor.isIdle || idleMonitor.timeout === timeout) return
+    idleMonitor.timeout = timeout
+    if (root.idleEnabled) {
+      root.logEvent("idle-monitor-rearm timeout=" + timeout)
+      idleMonitorRearmTimer.restart()
+    }
+  }
+
+  onFirstIdleTimeoutSecondsChanged: retimeIdleMonitor()
+
+  // Apps holding org.freedesktop.ScreenSaver inhibits (browsers and players
+  // showing video) suppress idle like stay-awake without writing the user's
+  // stay-awake toggle (Omarchy 4.6.0, #20606).
+  property var appInhibitors: []
+  readonly property bool appInhibited: appInhibitors.length > 0
 
   property bool stayAwake: false
   property bool stayAwakeStateLoaded: false
@@ -108,14 +130,33 @@ Item {
     return root.stayAwake ? "disabled" : "enabled"
   }
 
+  function applyAppInhibitors(line) {
+    var inhibitors
+    try {
+      inhibitors = JSON.parse(line).inhibitors
+    } catch (error) {
+      return
+    }
+    if (!Array.isArray(inhibitors)) return
+    root.logEvent("app-inhibitors: " + (inhibitors.map(function(inhibitor) { return inhibitor.app }).join(", ") || "none"))
+    root.appInhibitors = inhibitors
+  }
+
+  onAppInhibitedChanged: {
+    if (appInhibited) cancelIdleCycle("app-inhibit")
+    else Qt.callLater(root.handleIdleChanged)
+  }
+
   function statusJson() {
     return JSON.stringify({
       enabled: root.idleEnabled,
       stayAwake: root.stayAwake,
+      appInhibitors: root.appInhibitors,
       idle: idleMonitor.isIdle,
       inIdleCycle: root.inIdleCycle,
       lock: root.lockTimeoutSeconds,
       suspend: root.suspendTimeoutSeconds,
+      idleMonitorRearm: idleMonitorRearmTimer.running,
       suspendTimer: suspendTimer.running,
       lastEvent: root.lastEvent,
       lastEventAt: root.lastEventAt
@@ -127,10 +168,18 @@ Item {
 
   IdleMonitor {
     id: idleMonitor
-    enabled: root.idleEnabled && root.idleTimersEnabled
-    timeout: Math.max(1, root.firstIdleTimeoutSeconds)
+    enabled: root.idleEnabled && root.idleTimersEnabled && !idleMonitorRearmTimer.running
     respectInhibitors: true
-    onIsIdleChanged: root.handleIdleChanged()
+    onIsIdleChanged: {
+      root.handleIdleChanged()
+      if (!isIdle) root.retimeIdleMonitor()
+    }
+  }
+
+  Timer {
+    id: idleMonitorRearmTimer
+    interval: 150
+    repeat: false
   }
 
   Timer {
@@ -151,6 +200,32 @@ Item {
   Process {
     id: suspendProcess
     command: ["systemctl", "suspend"]
+  }
+
+  // Omarchy's own helper owns org.freedesktop.ScreenSaver, since QML cannot
+  // export a D-Bus object; the stock idle service it belongs to is disabled
+  // here. It prints one JSON line per change and exits when this pipe closes.
+  Process {
+    id: screensaverInhibitService
+    command: ["/usr/bin/python3", Quickshell.env("OMARCHY_PATH") + "/shell/plugins/services/idle/screensaver.py"]
+    stdinEnabled: true
+    running: true
+    stdout: SplitParser {
+      onRead: function(line) { root.applyAppInhibitors(line) }
+    }
+    onExited: function(exitCode, exitStatus) {
+      root.logEvent("screensaver-inhibit exited " + exitCode)
+      root.appInhibitors = []
+      // 78: no session bus, so a restart cannot help.
+      if (exitCode !== 78) screensaverInhibitRestart.restart()
+    }
+  }
+
+  Timer {
+    id: screensaverInhibitRestart
+    interval: 5000
+    repeat: false
+    onTriggered: screensaverInhibitService.running = true
   }
 
   Process {
@@ -185,6 +260,7 @@ Item {
 
   Component.onCompleted: {
     root.logEvent("service-ready")
+    root.retimeIdleMonitor()
     // Stay-awake is per-session: clear any persisted flag on every shell start.
     root.applyStayAwake(false, true)
   }
