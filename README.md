@@ -78,6 +78,9 @@ Hyprdots manages only:
 - Theme pin hooks and the personal override for Omarchy's Remove → Theme menu.
 - Device rules in [`config/udev/`](config/udev/), which `./install.sh` copies
   into `/etc/udev/rules.d/` (see "Keyboard flashing" below).
+- Sleep hooks in [`config/system-sleep/`](config/system-sleep/), which
+  `./install.sh` copies into `/usr/lib/systemd/system-sleep/` (see "Audio
+  after sleep" below).
 
 It deliberately does not manage Ghostty, Neovim, Zsh, Git, Yazi, Starship,
 KeePassXC settings, browser profiles, Waybar, UWSM, Alacritty, or broad
@@ -289,6 +292,19 @@ applies it to a connected keyboard; unplug and replug the keyboard if Chromium
 still cannot see it. `bash doctor/udev-rules.sh` checks that the installed copy
 matches. The layout link and a copy of Keymapp are kept in `~/Backups/Keyboard/`,
 not here. Nothing in this repository ever flashes the keyboard.
+
+## Audio after sleep
+
+After a suspend and resume, PipeWire can leave a Bluetooth speaker silent:
+it connects and playback reports success, but nothing plays until PipeWire,
+its PulseAudio server, and WirePlumber restart. Reconnecting or re-pairing
+the speaker does not help. `config/system-sleep/hyprdots-audio-resume` runs
+that restart about five seconds after every resume for each user running
+PipeWire; apps that were playing must be reopened. systemd reads sleep hooks
+only from `/usr/lib/systemd/system-sleep/`, where Omarchy installs its own,
+so the hooks here are all named `hyprdots-*`. `bash doctor/system-sleep.sh`
+checks the installed copy. The wikinotes runbook
+`docs/runbooks/pipewire-bluetooth-troubleshooting.md` records the diagnosis.
 
 ## Personal behavior
 

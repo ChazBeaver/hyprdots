@@ -42,6 +42,7 @@ case "${1:-}" in
       log_err 'Authorize the stock-theme retirement helper before installation.'; exit 4;
     }
     bash "$REPO_DIR/scripts/install-udev-rules.sh" --check
+    bash "$REPO_DIR/scripts/install-sleep-hooks.sh" --check
     source "$REPO_DIR/lib/plugin-requirements.sh"
     plugin_requirements_validate || { log_err 'Invalid plugin requirements.'; exit 4; }
     requirements="$(plugin_requirements_package_rows)"

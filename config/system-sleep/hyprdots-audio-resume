@@ -1,0 +1,21 @@
+#!/bin/bash
+# Installed by hyprdots into /usr/lib/systemd/system-sleep/.
+#
+# After a resume, PipeWire can leave Bluetooth A2DP output silent: the speaker
+# connects and playback "succeeds", but nothing plays until PipeWire, its
+# PulseAudio server, and WirePlumber restart. Restart them for every user
+# running PipeWire. user.slice stays frozen until this hook returns, so the
+# restart is scheduled a few seconds out instead of waited for.
+
+[[ $1 == post ]] || exit 0
+
+for dir in /run/user/[0-9]*; do
+  [[ -S $dir/pipewire-0 ]] || continue
+  uid=${dir##*/}
+  user=$(id -nu "$uid" 2>/dev/null) || continue
+  systemd-run --no-block --quiet --collect --on-active=5 \
+    --unit="hyprdots-audio-resume-$uid" \
+    systemctl --user --machine="$user@.host" try-restart \
+    pipewire.service pipewire-pulse.service wireplumber.service || true
+done
+exit 0

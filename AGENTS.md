@@ -19,6 +19,9 @@ what an agent must do differently here.
 - Device rules go in `config/udev/` and are installed only by
   `scripts/install-udev-rules.sh` during `./install.sh`; never write to
   `/etc/udev/rules.d/` another way, and never flash a device as a test.
+- Sleep hooks go in `config/system-sleep/`, named `hyprdots-*`, and are
+  installed only by `scripts/install-sleep-hooks.sh` during `./install.sh`
+  into `/usr/lib/systemd/system-sleep/`; never suspend the machine as a test.
 - Personal desktop packages go in `packages/linux/pacman.txt` or `aur.txt`,
   one name per line; together they are the `apps` group. Only packages the
   always-installed desktop needs go in `packages/linux/required.txt`, which

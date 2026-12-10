@@ -73,6 +73,7 @@ Each check can be run from the repo root:
 | `bash doctor/shell-settings.sh` | Check that Omarchy's `shell.json` holds every setting the hyprdots copy declares; names `./sync.sh` or `./sync.sh --keep-shell` as the fix. |
 | `bash doctor/symlinks.sh` | Validate manifest-owned links and retired paths; names real files or foreign links that sync refuses to replace. |
 | `bash doctor/themes.sh` | Check theme pins, sources, links, active-theme freshness, and previews. |
+| `bash doctor/system-sleep.sh` | Check that each hook in `config/system-sleep/` is installed in `/usr/lib/systemd/system-sleep/` exactly as shipped and executable. |
 | `bash doctor/udev-rules.sh` | Check that each device rule in `config/udev/` is installed in `/etc/udev/rules.d/` exactly as shipped and passes `udevadm verify`. |
 | `bash scripts/misc/check-drift.sh` | Wrapper that runs the same aggregate doctor and returns its status. |
 
@@ -179,6 +180,24 @@ only files from `config/udev/`, never touches other files in
 `/etc/udev/rules.d/`, and refuses a rule that `udevadm verify` rejects. An
 unattended run checks during preflight that it may install them with
 `sudo -n` and stops with exit 4 otherwise.
+
+## Sleep hooks
+
+```bash
+cd ~/Projects/home/hyprdots
+nvim config/system-sleep/hyprdots-audio-resume   # one executable per concern
+bash tests/system-sleep.sh
+bash doctor/system-sleep.sh
+./install.sh reinstall          # installs changed hooks
+```
+
+systemd-sleep runs each hook with `pre` or `post` and the sleep type. Hooks
+are named `hyprdots-*`, must be executable, and must parse as Bash; the
+install step writes only those names and never touches other hooks in
+`/usr/lib/systemd/system-sleep/`. `user.slice` stays frozen until every
+hook returns, so a hook that acts on user services schedules the work with
+`systemd-run --no-block` instead of waiting for it. An unattended run checks
+during preflight that it may install them with `sudo -n`.
 
 ## Packages and plugin setup
 

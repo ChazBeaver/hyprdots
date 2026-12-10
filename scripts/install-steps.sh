@@ -24,8 +24,9 @@ log_step "1/5 Backing up conflicting owned paths"
 log_step "2/5 Installing declared personal packages"
 "$REPO_DIR/packages/linux/install.sh"
 
-log_step "3/5 Installing device rules"
+log_step "3/5 Installing device rules and sleep hooks"
 "$REPO_DIR/scripts/install-udev-rules.sh"
+"$REPO_DIR/scripts/install-sleep-hooks.sh"
 
 log_step "4/5 Installing configuration"
 "$REPO_DIR/sync.sh"
