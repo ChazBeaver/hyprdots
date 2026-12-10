@@ -66,6 +66,10 @@ After opening a new shell (or sourcing `~/.dotfiles-env.sh`), running
 
 ## Ownership
 
+Hyprdots owns Linux and Omarchy system settings; appdots owns application
+configs that work on macOS and Linux alike. Files Omarchy ships or rewrites
+stay Omarchy's: hyprdots adds its own `hyprdots-*` file beside them instead.
+
 The exact source-to-target contract is [`config/links.tsv`](config/links.tsv).
 Hyprdots manages only:
 
@@ -76,6 +80,11 @@ Hyprdots manages only:
   and their idle settings.
 - The `hypr-opacity-cycle` helper.
 - Theme pin hooks and the personal override for Omarchy's Remove → Theme menu.
+- `hyprdots-bluetooth-software-volume.conf` in WirePlumber's
+  `wireplumber.conf.d/`, which makes the system volume work on Bluetooth
+  speakers that refuse AVRCP absolute volume. Omarchy's own files in that
+  directory (`bluetooth-a2dp-autoconnect.conf`, `kef-lsx-no-suspend.conf`)
+  remain Omarchy's.
 - Device rules in [`config/udev/`](config/udev/), which `./install.sh` copies
   into `/etc/udev/rules.d/` (see "Keyboard flashing" below).
 - Sleep hooks in [`config/system-sleep/`](config/system-sleep/), which

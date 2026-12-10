@@ -12,6 +12,16 @@ what an agent must do differently here.
 - Never edit anything under `/usr/share/omarchy/`. Read it freely. The only
   exception is the explicitly recorded stock-theme removals in
   `config/retired-stock-themes.txt`, applied through `./themes.sh retire-stock`.
+- Ownership split: hyprdots owns Linux and Omarchy system settings (the
+  desktop, the audio stack, Bluetooth, sleep hooks, device rules); appdots
+  owns application configs meant to work on macOS and Linux alike. A setting
+  that only makes sense on this Linux desktop belongs here even when it
+  configures a single program, such as a WirePlumber rule.
+- Never take over a file Omarchy ships or rewrites. Before adding a path
+  under `~/.config`, check `/usr/share/omarchy/config/`,
+  `/usr/share/omarchy/default/`, and Omarchy's migrations for the same
+  file; add a separate `hyprdots-*` file beside Omarchy's instead (for
+  example in `wireplumber.conf.d/`) and leave Omarchy's in place.
 - `config/links.tsv` lists the paths installed into the home directory.
   Libraries, tests, and documentation supporting those paths also belong here.
   Application configs belong to appdots; global agent rules and portable

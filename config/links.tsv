@@ -16,3 +16,4 @@ bin/linux/hypr-notification-time.sh	.local/bin/hypr-notification-time
 bin/linux/hyprdots-theme-hook.sh	.config/omarchy/hooks/theme-set.d/hyprdots-pin-theme
 bin/linux/hyprdots-theme-remove.sh	.local/bin/hyprdots-theme-remove
 active/omarchy/.config/omarchy/extensions/omarchy-menu.jsonc	.config/omarchy/extensions/omarchy-menu.jsonc
+active/omarchy/.config/wireplumber/wireplumber.conf.d/hyprdots-bluetooth-software-volume.conf	.config/wireplumber/wireplumber.conf.d/hyprdots-bluetooth-software-volume.conf
