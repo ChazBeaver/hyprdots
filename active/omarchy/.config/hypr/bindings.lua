@@ -65,6 +65,13 @@ o.bind("SUPER + SHIFT + ALT + apostrophe", "Open notification history", { ipc = 
 o.bind_toggle("SUPER + CTRL + ALT + apostrophe", "Toggle silencing notifications", "notification-silencing")
 
 -- Applications and web apps.
+-- KeePassXC, not 1Password: Omarchy's 1Password launcher on SUPER + SHIFT + /
+-- gives way to a scaling reset, completing Omarchy's SUPER + / (scale up) and
+-- SUPER + ALT + / (scale down) on the focused monitor. 1.25 suits the ASUS
+-- MQ16FC; change it here if the usual monitor changes.
+local slash = require("default.hypr.keyboard").key("SLASH")
+hl.unbind("SUPER + SHIFT + " .. slash)
+o.bind("SUPER + SHIFT + " .. slash, "Monitor scaling reset", "omarchy-hyprland-monitor-scaling 1.25")
 hl.unbind("SUPER + ALT + SEMICOLON")
 o.bind("SUPER + ALT + SEMICOLON", "Passwords", { launch = "keepassxc" })
 -- LocalSend keeps SUPER + ALT + L; Omarchy's reverse layout cycle moves to SHIFT.
