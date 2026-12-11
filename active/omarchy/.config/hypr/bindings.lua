@@ -93,7 +93,12 @@ o.bind("SUPER + ALT + W", "Typora", { launch = "typora --enable-wayland-ime" })
 hl.unbind("SUPER + SHIFT + D")
 o.bind("SUPER + SHIFT + D", "Discord", { launch = "gtk-launch Discord" })
 
-o.bind("SUPER + ALT + N", "Projects editor", "omarchy-launch-editor $HOME/Projects/home")
+-- Notes: the note and todo functions and their directory belong to appdots;
+-- these only place the windows. A new note opens in the scratchpad, replacing
+-- Omarchy's Editor launcher on SUPER + SHIFT + N.
+hl.unbind("SUPER + SHIFT + N")
+o.bind("SUPER + SHIFT + N", "New note", hl.dsp.exec_cmd("ghostty -e zsh -ic note", { workspace = "special:scratchpad" }))
+o.bind("SUPER + ALT + N", "To-do list", "ghostty -e zsh -ic todo")
 o.bind("SUPER + ALT + D", "Docker", { tui = "lazydocker" })
 o.bind("SUPER + ALT + Y", "Yazi tasks", [[ghostty -e yazi "$HOME/Documents/notes"]])
 o.bind("SUPER + ALT + CTRL + Y", "Yazi projects", [[ghostty -e yazi "$HOME/Projects/home"]])
