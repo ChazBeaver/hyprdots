@@ -1,6 +1,7 @@
 -- Personal keybindings layered over Omarchy Quattro defaults.
 
 -- System actions.
+o.bind("SUPER + N", "Network speed test", { panel = "omarchy.speedtest" })
 o.bind("SUPER + R", "Restart Omarchy Shell", "omarchy restart shell")
 hl.unbind("SUPER + ALT + CTRL + H")
 o.bind("SUPER + ALT + CTRL + H", "Suspend System", "systemctl suspend")
