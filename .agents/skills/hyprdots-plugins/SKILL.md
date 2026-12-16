@@ -1,14 +1,13 @@
 ---
 name: hyprdots-plugins
-description: Re-review the personal chaz.* Omarchy shell plugins against a new Omarchy release and advance their recorded baselines. Use when working inside the hyprdots repository after an Omarchy update, when doctor warns "Plugin baseline ... is X; installed Omarchy is Y", or when a stock lock, idle, or weather change must be ported into chaz.lock, chaz.idle, or chaz-weather.
+description: Re-review the personal chaz.* Omarchy shell plugins against a new Omarchy release and advance their recorded baselines. Use when working inside the hyprdots repository after an Omarchy update, when doctor warns "Plugin baseline ... is X; installed Omarchy is Y", or when a stock lock, idle, clock, or weather change affects a personal plugin.
 ---
 
 # Hyprdots plugin re-review
 
-`chaz.lock`, `chaz.idle`, and `chaz-weather` under
-`active/omarchy/.config/omarchy/plugins/` began as copies of stock Omarchy
-plugins. Line 1 of each `UPSTREAM` file records the Omarchy release the copy
-was last compared with; line 2 names the stock directory. `doctor/plugins.sh`
+The plugins below live under `active/omarchy/.config/omarchy/plugins/` and
+copy or extend stock Omarchy plugins. Line 1 of each `UPSTREAM` file records
+the last reviewed Omarchy release. Line 2 names the stock directory. `doctor/plugins.sh`
 warns when that release differs from `pacman -Q omarchy`. Advancing line 1 is
 the last step of a review, never a way to silence the warning.
 
@@ -16,6 +15,7 @@ the last step of a review, never a way to silence the warning.
 | --- | --- | --- |
 | `chaz.lock` | `shell/plugins/lock` | Close copy; a three-way merge usually applies cleanly. |
 | `chaz.idle` | `shell/plugins/services/idle` | Rewrite (lock, then suspend; no screensaver). Port each fix by intent, not by merge. |
+| `chaz.clock` | `shell/plugins/panels/clock` | Extends the installed widget. Check format presets and the Clock menu in `default/omarchy/omarchy-menu.jsonc`. |
 | `chaz-weather` | `shell/plugins/panels/weather` | Own architecture; port shell-integration changes only. Follow README's weather section. |
 
 `chaz.todo` is based on a community plugin, not stock Omarchy. Still apply
@@ -33,7 +33,7 @@ src="$(mktemp -d)/omarchy"
 git init -q "$src" && git -C "$src" remote add origin https://github.com/basecamp/omarchy.git
 git -C "$src" fetch -q --filter=blob:none --shallow-exclude="v$old" origin tag "v$new"
 git -C "$src" fetch -q --depth 1 --filter=blob:none origin tag "v$old"
-dirs=(shell/plugins/lock shell/plugins/services/idle shell/plugins/panels/weather)
+dirs=(shell/plugins/lock shell/plugins/services/idle shell/plugins/panels/{clock,weather} default/omarchy/omarchy-menu.jsonc)
 git -C "$src" diff --stat "v$old" "v$new" -- "${dirs[@]}"
 git -C "$src" log --format='%h %s' "v$new" -- "${dirs[@]}"   # read each message: it states the bug
 ```
@@ -58,6 +58,7 @@ baselines advance.
 
 ```bash
 bash doctor/plugins.sh          # QML lint, manifests, bar, baselines
+bash tests/clock.sh             # when the clock or its menu changed
 bash tests/weather.sh           # when chaz-weather changed
 omarchy plugin validate active/omarchy/.config/omarchy/plugins/<id>
 omarchy restart shell           # reloadConfig keeps the old plugin code running

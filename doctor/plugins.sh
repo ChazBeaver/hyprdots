@@ -14,14 +14,15 @@ if ! jq -e --slurpfile defaults "$shell_defaults" '
     [widgets($layout)
       | .id
       | if . == "chaz-weather" then "omarchy.weather"
+        elif . == "chaz.clock" then "omarchy.clock"
         elif . == "akitaonrails.ai-usagebar" then "omarchy.agents"
         else . end
       | select(startswith("omarchy."))] | sort;
   widget_ids(.bar.layout) == widget_ids($defaults[0].bar.layout)
-    and any(.bar.layout.center[]; .id == "omarchy.clock" and .format == "dddd h:mm AP")
+    and any(.bar.layout.center[]; .id == "chaz.clock" and (.format | type == "string" and length > 0))
     and ((.bar.layout.centerBegin // []) | last | .id == "chaz-weather" and .units == "imperial")
 ' "$shell_config" >/dev/null; then
-  log_err "Omarchy bar widgets, AM/PM clock, or imperial weather settings drifted: $shell_config"
+  log_err "Omarchy bar widgets, chaz.clock, or imperial weather settings drifted: $shell_config"
   exit 1
 fi
 
@@ -35,6 +36,12 @@ for plugin in chaz.lock chaz.idle; do
     exit 1
   }
 done
+
+clock_manifest="$plugin_root/chaz.clock/manifest.json"
+jq -e '.schemaVersion == 1 and .id == "chaz.clock" and .barWidget and .entryPoints.barWidget == "BarWidget.qml" and .omarchy.clonedFrom == "omarchy.clock"' "$clock_manifest" >/dev/null || {
+  log_err "Invalid plugin manifest: $clock_manifest"
+  exit 1
+}
 
 todo_manifest="$plugin_root/chaz.todo/manifest.json"
 jq -e '.schemaVersion == 1 and .id == "chaz.todo" and .barWidget and .omarchy.clonedFrom == "tathagat11.checklist-todo"' "$todo_manifest" >/dev/null || {
@@ -114,6 +121,7 @@ if ! "$qmllint_bin" --ignore-settings --max-warnings -1 -I /usr/share/omarchy/sh
   "$plugin_root/chaz.lock/LockView.qml" \
   "$plugin_root/chaz.lock/Service.qml" \
   "$plugin_root/chaz.idle/Service.qml" \
+  "$plugin_root/chaz.clock/BarWidget.qml" \
   "$plugin_root/chaz-weather/omarchy/BarWidget.qml" \
   "$plugin_root/chaz-weather/omarchy/DiagnosticsView.qml" \
   "$plugin_root/chaz-weather/omarchy/Panel.qml" \
@@ -129,7 +137,7 @@ rm -f -- "$qml_lint_output"
 trap - EXIT
 
 installed_version="$(pacman -Q omarchy 2>/dev/null | awk '{print $2}')"
-for plugin in chaz.lock chaz.idle chaz-weather; do
+for plugin in chaz.lock chaz.idle chaz.clock chaz-weather; do
   upstream="$plugin_root/$plugin/UPSTREAM"
   recorded_version="$(awk 'NR == 1 { print $2 }' "$upstream")"
   if [[ -n "$installed_version" && "$recorded_version" != "$installed_version" ]]; then
@@ -145,7 +153,7 @@ jq -e 'all(.plugins["chaz-weather"].packages[]?; .source != "aur")' \
 
 if [[ "${HYPRDOTS_OFFLINE:-0}" != "1" ]] && omarchy-shell shell ping >/dev/null 2>&1; then
   catalog="$(omarchy plugin list --json 2>/dev/null || omarchy-plugin-list --json)"
-  for plugin in chaz.lock chaz.idle chaz-weather chaz.todo; do
+  for plugin in chaz.lock chaz.idle chaz.clock chaz-weather chaz.todo; do
     jq -e --arg id "$plugin" 'any(.[]; .id == $id and .enabled == true)' <<< "$catalog" >/dev/null || {
       log_err "Omarchy shell plugin is not enabled: $plugin"
       exit 1

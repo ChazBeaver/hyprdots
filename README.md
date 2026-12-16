@@ -75,7 +75,7 @@ Hyprdots manages only:
 
 - Personal Hyprland Lua bindings, opacity, privacy, and square corners.
 - Hyprsunset and Hyprland portal configuration, which still use `.conf` files.
-- The default Omarchy bar layout with an AM/PM clock, imperial `chaz-weather`,
+- The Omarchy bar layout with `chaz.clock`, imperial `chaz-weather`,
   a 14px Omarchy Shell font base, plus the `chaz.lock` / `chaz.idle` plugins
   and their idle settings.
 - The `hypr-opacity-cycle` helper.
@@ -260,6 +260,16 @@ copy the on-screen values into hyprdots, review `git diff`, and commit. Run
 add its key to the hyprdots copy first
 ([ADR-0003](docs/adr/0003-omarchy-shell-settings.md)).
 
+### Bar clock
+
+`chaz.clock` extends Omarchy's clock and keeps its calendar and time zone picker.
+Right-click the time or choose **Appearance → Menu Bar → Bar Indicators → Clock**.
+The default reads `Wed Dec 16 13:44`. The date presets put the month before the
+day and the year before the time, including `Wed Dec 16 2026 1:44 PM` and
+`12-16-2026 13:44`. You can still show just the time, pair it with the weekday,
+include seconds or show the week number. Left-click opens the calendar and
+middle-click selects a time zone.
+
 ## Personal packages
 
 Personal packages are the optional `apps` group. The `full` profile (the
@@ -388,9 +398,9 @@ Omarchy version they were cloned from; doctor warns when the installed version
 has changed. Rebase the clones against the matching directories under
 `/usr/share/omarchy/shell/plugins/`, never by editing packaged files directly.
 Doctor also requires the repo-managed bar to contain exactly the widgets from
-the installed Quattro default and retain the intentional AM/PM clock, with
-`chaz-weather` accepted as the personal replacement for `omarchy.weather` and
-the configured AI usage widget accepted as the replacement for `omarchy.agents`.
+the installed Quattro default. It counts `chaz.clock`, `chaz-weather` and the
+configured AI usage widget as replacements for `omarchy.clock`, `omarchy.weather`
+and `omarchy.agents`, respectively.
 Rebase `chaz-weather` against the installed Omarchy weather implementation for
 shell integration changes. Its existing forecast presentation remains based
 on Meteobar, with that project's MIT attribution retained. Widget reordering

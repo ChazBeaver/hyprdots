@@ -1,0 +1,6 @@
+Omarchy 4.6.1-1
+/usr/share/omarchy/shell/plugins/panels/clock
+
+Extends the installed BarWidget.qml and uses Model.js for cycling. Check the
+stock presets, the Clock menu actions, and right-click and IPC dispatch on
+upgrade. The calendar and timer come directly from Omarchy.

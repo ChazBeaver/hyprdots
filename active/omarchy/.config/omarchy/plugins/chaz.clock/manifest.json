@@ -1,0 +1,21 @@
+{
+  "schemaVersion": 1,
+  "id": "chaz.clock",
+  "name": "Chaz Clock",
+  "version": "1.0.0",
+  "author": "Chaz",
+  "description": "Omarchy clock and calendar with month-first dates",
+  "kinds": ["bar-widget"],
+  "entryPoints": {
+    "barWidget": "BarWidget.qml"
+  },
+  "barWidget": {
+    "displayName": "Chaz Clock",
+    "description": "Cycle through month-first dates and 12-hour or 24-hour times",
+    "category": "Time",
+    "allowMultiple": false
+  },
+  "omarchy": {
+    "clonedFrom": "omarchy.clock"
+  }
+}

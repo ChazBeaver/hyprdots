@@ -87,6 +87,12 @@
         { "title": "Connect Google Calendar interactively, or configure another writer for calendar-events.json", "command": "~/.config/omarchy/plugins/tmn73.calendar/sync/setup" }
       ]
     },
+    "chaz.clock": {
+      "checks": [
+        { "type": "pathGlob", "target": "/usr/share/omarchy/shell/plugins/panels/clock/BarWidget.qml", "severity": "required", "message": "Omarchy clock widget is missing" },
+        { "type": "pathGlob", "target": "/usr/share/omarchy/shell/plugins/panels/clock/Model.js", "severity": "required", "message": "Omarchy clock format helpers are missing" }
+      ]
+    },
     "chaz-weather": {
       "checks": [
         { "type": "command", "target": "curl", "severity": "required", "message": "Weather HTTP client is unavailable" },

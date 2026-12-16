@@ -21,8 +21,8 @@
       ],
       "center": [
         {
-          "id": "omarchy.clock",
-          "format": "dddd h:mm AP"
+          "id": "chaz.clock",
+          "format": "ddd MMM d HH:mm"
         }
       ],
       "right": [

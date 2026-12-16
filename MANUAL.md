@@ -92,7 +92,7 @@ after failures, and returns nonzero if any suite fails. The suites cover
 root sync with a blocked path, the symlink doctor, theme reconciliation and
 activation, the theme CLI and removal integration, plugin package
 requirements, required and optional packages, font convergence, stock-theme
-retirement, device rules, and weather behavior. They use
+retirement, device rules, clock formats, and weather behavior. They use
 temporary fixtures and no network. To investigate one area, run that script
 directly, for example `bash tests/themes-cli.sh`.
 Files under `lib/` are sourced internal helpers, not standalone commands.
@@ -457,7 +457,13 @@ omarchy-shell shell rescanPlugins
 ./doctor.sh
 ```
 
-`diff` exits 1 for expected personal differences. For `chaz-weather`, compare
+`diff` exits 1 for expected personal differences. For `chaz.clock`, run
+`bash tests/clock.sh` to check the installed clock's format cycle and the
+hyprdots Clock menu together. Use `omarchy bar get chaz.clock format` to
+read the current selection. As with other [bar settings](README.md#omarchy-shell-settings),
+`./sync.sh` restores the saved choice.
+
+For `chaz-weather`, compare
 the Omarchy weather implementation for integration changes and run
 `bash tests/weather.sh` to check the retained Meteobar 0.5.4 presentation/data
 contract. Weather uses Quickshell and `curl` directly; there is no Meteobar
