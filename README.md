@@ -270,6 +270,49 @@ day and the year before the time, including `Wed Dec 16 2026 1:44 PM` and
 include seconds or show the week number. Left-click opens the calendar and
 middle-click selects a time zone.
 
+### Herdr SSH
+
+The padlock beside Herdr on the right of the bar controls incoming SSH on
+TCP 22. Hover for status. Left-click or right-click to open the panel.
+Only the labeled SSH action changes access. **Network** opens Omarchy’s
+network panel. The refresh button updates the details immediately.
+
+The panel shows the machine, login, private LAN address, interface, subnet,
+listening addresses, system SSH autostart and Stay Awake status. An open,
+highlighted padlock means a listener is running. A closed padlock means
+no listener and no SSH autostart. A warning needs attention. These local
+checks cannot verify firewall reachability or tell whether the phone has
+logged in.
+
+- If the system SSH server is running, the first **Off** stops new logins
+  for **all users** and disables its boot startup. Existing system SSH
+  sessions can survive. Disconnect those clients separately. Do this from
+  the desktop, especially on a machine you also administer remotely.
+- **On** uses the existing host keys and port 22. A temporary OpenSSH
+  service accepts public keys for your account from the current private
+  IPv4 subnet, bound to the address selected at startup. Any key authorized
+  for your account can log in. Use a trusted LAN, switch off before changing
+  networks, and switch on again after an address change.
+- **Off** stops the temporary service and its SSH processes. Herdr's own
+  services and workspaces are left alone. The temporary service never
+  starts at boot. Installing or syncing the widget changes no SSH settings.
+- On another Omarchy machine, authorize the phone's public key locally and
+  verify that machine's host fingerprint on the phone. The switch leaves
+  UFW alone. If required, allow only TCP 22 from a trusted phone address or
+  trusted subnet. Private address ranges also occur on public Wi-Fi.
+
+The switch requests administrator authentication for changes. The command
+line equivalent is `herdr-remote on|off|toggle|status`. Status is read-only.
+
+The panel and both success notifications include this reminder.
+
+> Super + Ctrl + I toggles Stay Awake.
+
+Stay Awake pauses automatic locking and idle suspend. Lock the screen
+with **Super + Ctrl + L** before stepping away.
+Restore normal idle behavior when done. The widget never changes idle
+settings or monitors phone sessions.
+
 ## Personal packages
 
 Personal packages are the optional `apps` group. The `full` profile (the

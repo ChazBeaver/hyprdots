@@ -20,13 +20,15 @@ if ! jq -e --slurpfile defaults "$shell_defaults" '
       | select(startswith("omarchy."))] | sort;
   widget_ids(.bar.layout) == widget_ids($defaults[0].bar.layout)
     and any(.bar.layout.center[]; .id == "chaz.clock" and (.format | type == "string" and length > 0))
+    and ([.bar.layout.right[] | select(.id == "chaz.herdr-remote")] | length == 1)
     and ((.bar.layout.centerBegin // []) | last | .id == "chaz-weather" and .units == "imperial")
 ' "$shell_config" >/dev/null; then
-  log_err "Omarchy bar widgets, chaz.clock, or imperial weather settings drifted: $shell_config"
+  log_err "Omarchy bar widgets, Herdr SSH, chaz.clock, or imperial weather settings drifted: $shell_config"
   exit 1
 fi
 
 plugin_root="$REPO_DIR/active/omarchy/.config/omarchy/plugins"
+omarchy plugin validate "$plugin_root/chaz.herdr-remote"
 PLUGINS_LOCK="$REPO_DIR/config/plugins.lock.tsv"
 source "$REPO_DIR/lib/plugins.sh"
 for plugin in chaz.lock chaz.idle; do
@@ -122,6 +124,8 @@ if ! "$qmllint_bin" --ignore-settings --max-warnings -1 -I /usr/share/omarchy/sh
   "$plugin_root/chaz.lock/Service.qml" \
   "$plugin_root/chaz.idle/Service.qml" \
   "$plugin_root/chaz.clock/BarWidget.qml" \
+  "$plugin_root/chaz.herdr-remote/RemoteWidget.qml" \
+  "$plugin_root/chaz.herdr-remote/AccessPanel.qml" \
   "$plugin_root/chaz-weather/omarchy/BarWidget.qml" \
   "$plugin_root/chaz-weather/omarchy/DiagnosticsView.qml" \
   "$plugin_root/chaz-weather/omarchy/Panel.qml" \
@@ -153,7 +157,7 @@ jq -e 'all(.plugins["chaz-weather"].packages[]?; .source != "aur")' \
 
 if [[ "${HYPRDOTS_OFFLINE:-0}" != "1" ]] && omarchy-shell shell ping >/dev/null 2>&1; then
   catalog="$(omarchy plugin list --json 2>/dev/null || omarchy-plugin-list --json)"
-  for plugin in chaz.lock chaz.idle chaz.clock chaz-weather chaz.todo; do
+  for plugin in chaz.lock chaz.idle chaz.clock chaz-weather chaz.todo chaz.herdr-remote; do
     jq -e --arg id "$plugin" 'any(.[]; .id == $id and .enabled == true)' <<< "$catalog" >/dev/null || {
       log_err "Omarchy shell plugin is not enabled: $plugin"
       exit 1

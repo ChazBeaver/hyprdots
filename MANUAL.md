@@ -93,7 +93,7 @@ root sync with a blocked path, the symlink doctor, theme reconciliation and
 activation, the theme CLI and removal integration, plugin package
 requirements, required and optional packages, font convergence, stock-theme
 retirement, device rules, clock formats, the Stay Awake indicator and shortcut,
-and weather behavior. They use
+the Herdr SSH switch and its reminders, and weather behavior. They use
 temporary fixtures and no network. To investigate one area, run that script
 directly, for example `bash tests/themes-cli.sh`.
 Files under `lib/` are sourced internal helpers, not standalone commands.

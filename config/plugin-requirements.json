@@ -1,6 +1,17 @@
 {
   "schemaVersion": 1,
   "plugins": {
+    "chaz.herdr-remote": {
+      "packages": [
+        { "source": "repo", "name": "openssh" }
+      ],
+      "checks": [
+        { "type": "command", "target": "sshd", "severity": "required", "message": "Herdr SSH requires OpenSSH" },
+        { "type": "command", "target": "ss", "severity": "required", "message": "Herdr SSH requires iproute2" },
+        { "type": "command", "target": "pkexec", "severity": "required", "message": "Herdr SSH requires polkit for desktop authorization" },
+        { "type": "command", "target": "python3", "severity": "required", "message": "Herdr SSH requires Python" }
+      ]
+    },
     "akitaonrails.ai-usagebar": {
       "packages": [
         { "source": "aur", "name": "ai-usagebar-bin" }

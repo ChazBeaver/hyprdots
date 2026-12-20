@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "id": "chaz.herdr-remote",
+  "name": "Herdr SSH",
+  "version": "1.1.0",
+  "author": "Chaz",
+  "description": "Show and control incoming SSH for Herdr Mobile.",
+  "kinds": ["bar-widget"],
+  "entryPoints": { "barWidget": "RemoteWidget.qml" },
+  "barWidget": {
+    "displayName": "Herdr SSH",
+    "description": "View network details and manage incoming SSH.",
+    "category": "Tools",
+    "allowMultiple": false,
+    "defaultSection": "right"
+  }
+}
