@@ -130,6 +130,11 @@ Item {
     return root.stayAwake ? "disabled" : "enabled"
   }
 
+  // Omarchy's coffee cup passes the desired idle state, the inverse of Stay Awake.
+  function setIdleEnabled(value) {
+    return root.applyStayAwake(!value, true)
+  }
+
   function applyAppInhibitors(line) {
     var inhibitors
     try {
@@ -270,8 +275,8 @@ Item {
 
     function status(): string { return root.statusJson() }
     function debug(): string { return root.statusJson() }
-    function enable(): string { return root.applyStayAwake(false, true) }
-    function disable(): string { return root.applyStayAwake(true, true) }
-    function toggle(): string { return root.applyStayAwake(!root.stayAwake, true) }
+    function enable(): string { return root.setIdleEnabled(true) }
+    function disable(): string { return root.setIdleEnabled(false) }
+    function toggle(): string { return root.setIdleEnabled(root.stayAwake) }
   }
 }
