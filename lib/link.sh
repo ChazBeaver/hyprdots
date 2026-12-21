@@ -59,6 +59,17 @@ link_item() {
     return 1
   fi
 
+  # Nested app settings must not follow a foreign directory out of HOME.
+  local parent
+  parent="${target%/*}"
+  while [[ "$parent" == "$HOME/"* ]]; do
+    if [[ -L "$parent" ]]; then
+      log_err "Refusing parent symlink: $parent"
+      return 1
+    fi
+    parent="${parent%/*}"
+  done
+
   if [[ -L "$target" ]]; then
     actual="$(readlink "$target")"
     if [[ "$actual" == "$source" ]]; then

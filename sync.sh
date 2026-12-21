@@ -51,6 +51,10 @@ if (( manifest_status == 2 )); then
 fi
 (( manifest_status == 0 )) || failed_steps+=("owned configuration")
 
+if [[ "${HYPRDOTS_INSTALLING:-0}" != 1 ]]; then
+  bash "$REPO_DIR/scripts/voxtype.sh" sync || failed_steps+=("Voxtype")
+fi
+
 log_step "Applying Omarchy shell settings"
 sync_shell_settings || failed_steps+=("shell settings")
 

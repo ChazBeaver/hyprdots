@@ -1,4 +1,4 @@
-# Repository-relative source<TAB>home-relative target
+# Repository-relative source<TAB>home-relative target[<TAB>optional package group]
 active/omarchy/.config/hypr/hyprland.lua	.config/hypr/hyprland.lua
 active/omarchy/.config/hypr/bindings.lua	.config/hypr/bindings.lua
 active/omarchy/.config/hypr/looknfeel.lua	.config/hypr/looknfeel.lua
@@ -20,3 +20,6 @@ bin/linux/hyprdots-theme-hook.sh	.config/omarchy/hooks/theme-set.d/hyprdots-pin-
 bin/linux/hyprdots-theme-remove.sh	.local/bin/hyprdots-theme-remove
 active/omarchy/.config/omarchy/extensions/omarchy-menu.jsonc	.config/omarchy/extensions/omarchy-menu.jsonc
 active/omarchy/.config/wireplumber/wireplumber.conf.d/hyprdots-bluetooth-software-volume.conf	.config/wireplumber/wireplumber.conf.d/hyprdots-bluetooth-software-volume.conf
+bin/linux/hyprdots-voxtype-media.py	.local/bin/hyprdots-voxtype-media	apps
+config/voxtype/shortcuts.lua	.config/voxtype/shortcuts.lua	apps
+config/voxtype/90-hyprdots-local.conf	.config/systemd/user/voxtype.service.d/90-hyprdots-local.conf	apps

@@ -74,6 +74,7 @@ Each check can be run from the repo root:
 | `bash doctor/symlinks.sh` | Validate manifest-owned links and retired paths; names real files or foreign links that sync refuses to replace. |
 | `bash doctor/themes.sh` | Check theme pins, sources, links, active-theme freshness, and previews. |
 | `bash doctor/system-sleep.sh` | Check that each hook in `config/system-sleep/` is installed in `/usr/lib/systemd/system-sleep/` exactly as shipped and executable. |
+| `bash doctor/voxtype.sh` | Check the selected backend, local models, managed settings and restricted user service when `apps` is selected. |
 | `bash doctor/udev-rules.sh` | Check that each device rule in `config/udev/` is installed in `/etc/udev/rules.d/` exactly as shipped and passes `udevadm verify`. |
 | `bash scripts/misc/check-drift.sh` | Wrapper that runs the same aggregate doctor and returns its status. |
 
@@ -164,6 +165,28 @@ packaged files under `/usr/share/omarchy/`. `hypr-opacity-cycle` (or
 `bash bin/linux/hypr-opacity-cycle.sh`) cycles transparent → blur → opaque,
 writes the selected state and reloads Hyprland; `SUPER+BACKSPACE` invokes it.
 Run `hyprctl configerrors` afterward when diagnosing it.
+
+## Voxtype
+
+The optional third column in `config/links.tsv` limits the shortcut file,
+playback hook and systemd drop-in to the `apps` selection. The installer
+prepares the local configuration before calling `omarchy install dictation
+voxtype`. Only the installer selects the backend and fetches missing models.
+
+`./sync.sh` merges `config/voxtype/settings.toml` into the regular
+`~/.config/voxtype/config.toml` file. It preserves unrelated settings,
+comments, hints and learned replacements. Keep vocabulary and corrections
+in the local file. New installs start without personal hints or rules.
+The repository ignores copied Voxtype data directories and accepts only
+the shared policy files under `config/voxtype/`. If a custom pre-recording
+command blocks sync, review and move it aside first. Retry after dictation
+finishes if the service is busy.
+
+Run `bash tests/voxtype.sh` for isolated selection, configuration and music
+tests. For a live check, use `voxtype status` and `voxtype info accel`. Play
+music, dictate a sentence with Right Alt and check that stereo resumes
+after the text appears. Try again with music already paused. It should stay
+paused. The optional vocabulary and evaluation tools live in agentdots.
 
 ## Device rules
 

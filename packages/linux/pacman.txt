@@ -6,3 +6,6 @@ spotify
 typora
 rust
 fwupd
+voxtype-bin
+libpulse
+python-tomlkit

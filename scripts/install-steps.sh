@@ -29,7 +29,9 @@ log_step "3/5 Installing device rules and sleep hooks"
 "$REPO_DIR/scripts/install-sleep-hooks.sh"
 
 log_step "4/5 Installing configuration"
-"$REPO_DIR/sync.sh"
+# The install step below can repair absent models. Routine sync cannot.
+HYPRDOTS_INSTALLING=1 "$REPO_DIR/sync.sh"
+bash "$REPO_DIR/scripts/voxtype.sh" install
 "$REPO_DIR/themes.sh" retire-stock
 "$REPO_DIR/themes.sh" sync
 

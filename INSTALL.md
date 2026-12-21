@@ -42,6 +42,14 @@ no record is treated as `full`. Hyprdots always installs its packages, so
 `--packages check` is rejected. DevOps tools such as Terraform and the GitHub
 CLI are owned by appdots' `devops` group, not by this repository.
 
+With `apps` selected, the installer uses Omarchy to make Voxtype the
+dictation backend and enable its user service. Allow about 1.5 GB of
+downloads for the English Whisper model and Silero when missing. An
+existing full machine can pick up the new dependencies with
+`./install.sh reinstall`. Sync alone never installs packages or downloads
+models. A fresh `core` install leaves dictation alone. Removing `apps` stops
+management and leaves any installed service, settings and models in place.
+
 ## Prerequisites and ownership
 
 Use Linux with Omarchy Quattro already installed, updated, and rebooted when

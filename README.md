@@ -79,6 +79,8 @@ Hyprdots manages only:
   a 14px Omarchy Shell font base, plus the `chaz.lock` / `chaz.idle` plugins
   and their idle settings.
 - The `hypr-opacity-cycle` helper.
+- Local push-to-talk dictation and Bluetooth playback recovery with Voxtype
+  when the `apps` group is selected.
 - Theme pin hooks and the personal override for Omarchy's Remove → Theme menu.
 - `hyprdots-bluetooth-software-volume.conf` in WirePlumber's
   `wireplumber.conf.d/`, which makes the system volume work on Bluetooth
@@ -329,8 +331,8 @@ Add package names, not versions. `./install.sh` uses `omarchy pkg add` and
 package tooling. Packages already owned by Quattro or appdots must not be
 duplicated here.
 
-The current personal set is Signal, Spotify, Typora, Rust, and fwupd
-(`./install.sh --list` prints it). Terraform and the GitHub CLI moved to
+The personal set includes Signal, Spotify, Typora, Rust, fwupd and Voxtype.
+Run `./install.sh list` for the full package list. Terraform and the GitHub CLI moved to
 appdots' `devops` add-on group so they can also be installed on machines
 without Omarchy. KeePassXC is installed by appdots; neither repository
 persists its vault or sensitive settings.
@@ -339,6 +341,26 @@ Packages needed only by shell plugins are declared separately in
 `config/plugin-requirements.json`. This keeps plugin ownership visible and
 prevents those dependencies from being duplicated in the general package
 manifests.
+
+## Voice dictation
+
+A full install selects Voxtype in Omarchy. Hold **Right Alt**, wait for the
+cue, speak and release to type into the focused window. Review the text
+before sending it. The Alt+Space toggle is disabled for this backend.
+
+Whisper runs locally with `medium.en` and Silero voice activity detection.
+The user service uses Vulkan when Omarchy detects support and the packaged
+worker exists. Otherwise it uses the standard binary. The service has no IP
+network access. Recording is capped at 60 seconds. History, failed audio,
+undelivered text, meeting detection, clipboard fallback and automatic
+submission are disabled. Text you send to an application follows that
+application's privacy settings.
+
+Playing media pauses during dictation. The hook waits for transcription to
+finish and for the same audio output to settle before resuming the players
+it paused. If the original stereo output fails to return within eight seconds
+of idle, playback stays paused. See the [manual](MANUAL.md#voxtype) for
+checks and vocabulary management.
 
 ## Keyboard flashing
 

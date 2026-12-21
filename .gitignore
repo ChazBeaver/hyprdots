@@ -31,3 +31,14 @@ active/**/.config/omarchy/current/
 active/**/.config/omarchy/themes/
 active/**/.config/hypr/state/
 active/**/.config/hypr/shaders/
+
+# Only the shared Voxtype policy belongs in Git. Keep live copies, audio,
+# models, vocabulary, history, scores and local backups private.
+**/.config/voxtype/
+**/.local/share/voxtype/
+**/.local/state/voxtype/
+**/.cache/voxtype/
+/config/voxtype/*
+!/config/voxtype/90-hyprdots-local.conf
+!/config/voxtype/settings.toml
+!/config/voxtype/shortcuts.lua

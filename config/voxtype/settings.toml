@@ -1,0 +1,58 @@
+# Merge these keys into the user's regular Voxtype file.
+state_file = "auto"
+engine = "whisper"
+
+[hotkey]
+enabled = false
+mode = "push_to_talk"
+
+[audio]
+device = "default"
+max_duration_secs = 60
+pause_media = false
+duck_media = false
+keep_failed_recordings = false
+
+[audio.feedback]
+enabled = true
+
+[whisper]
+model = "medium.en"
+language = "en"
+translate = false
+mode = "local"
+
+[vad]
+backend = "whisper"
+enabled = true
+
+[output]
+mode = "type"
+fallback_to_clipboard = false
+keep_undelivered_text = false
+auto_submit = false
+pre_recording_command = '"$HOME/.local/bin/hyprdots-voxtype-media" </dev/null >/dev/null 2>&1 &'
+
+[output.notification]
+on_recording_start = false
+on_recording_stop = false
+on_transcription = false
+
+[text]
+smart_auto_submit = false
+
+[history]
+enabled = false
+
+[meeting]
+enabled = false
+offer_enable = false
+
+[meeting.detect]
+enabled = false
+
+[tray]
+enabled = false
+
+[osd]
+enabled = true
